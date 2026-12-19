@@ -1,0 +1,25 @@
+# FishingGame
+Repo for the fishing game ive been developing
+
+# DONE:
+- Player Movement
+- Water
+- Fishing
+- Fish
+- Compendium
+- Shop/selling
+- Save Data
+# TO-DO:
+- Flesh out map
+- Biome system
+- Finish all fish names/descriptions/icons
+- Update compendium w/ buttons that show more details
+- Pause Menu
+- Achievements
+- Boons
+- Bait
+- Permanent Models
+- Customizable skin
+- FMOD Integration & music/sound effects
+- Adventures
+- Iridescent (shiny) fish
