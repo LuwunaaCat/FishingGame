@@ -2,6 +2,7 @@ using System.Collections.Generic;
 using UnityEngine;
 using UnityEngine.InputSystem;
 using Mirror;
+using System;
 
 public class FishingRodScript : NetworkBehaviour
 {
@@ -27,25 +28,34 @@ public class FishingRodScript : NetworkBehaviour
     public GameObject BobberPrefab;
     [SyncVar(hook = nameof(OnBobberChanged))] private GameObject _bobber;
     [SerializeField] FishingLineScript FishingLine;
+    float sellValue = 1;
+    float catchValue = 0f;
     float _arriveAt;    // timestamp: set when the fish spawns
     float _departAt;    // timestamp: when the fish automatically leaves
     [SerializeField] GameObject shadowPrefab;
-    [SerializeField] FishRegistry registry;
     CaughtFish _catch;
     GameObject _shadow;
     Fish.Habitat currHabitat;
     WaterBody _water;
     FishingSpot _spot;
+    PlayerManager _player;
 
-    void Start() => registry = FindAnyObjectByType<FishRegistry>();
+    void Start()
+    {
+        _player = GetComponentInParent<PlayerManager>();
+    }
 
     void Update()
     {
         if (isLocalPlayer)
+        {
             if (!PlayerManager.Local.cursorLocked) return;
             HandleInput();
+        }
         if (isServer)
-            ServerTick();
+        {
+            ServerTick();            
+        }
     }
     void HandleInput()
     {
@@ -141,6 +151,9 @@ public class FishingRodScript : NetworkBehaviour
     void Cast(RaycastHit hit, WaterBody water)
     {
         garbageMult = commonMult = rareMult = exclusiveMult = 1f;
+        mythicalMult = 0f;
+        sellValue = 1f;
+        catchValue = 0f;
 
         _water = water;
         currHabitat = _water.habitat;
@@ -152,8 +165,8 @@ public class FishingRodScript : NetworkBehaviour
 
         _water.SpawnRipple(hit.point);
 
-        spawnTime = Random.Range(spawnTimeRange.x, spawnTimeRange.y);
-        swimTime = Random.Range(swimTimeRange.x, swimTimeRange.y);
+        spawnTime = UnityEngine.Random.Range(spawnTimeRange.x, spawnTimeRange.y);
+        swimTime = UnityEngine.Random.Range(swimTimeRange.x, swimTimeRange.y);
 
         Collider[] hits = Physics.OverlapSphere(hit.point, 0.1f, fishingSpotLayer);
         // it returns an array, but we really only care about one
@@ -169,6 +182,7 @@ public class FishingRodScript : NetworkBehaviour
             this.garbageMult *= spot.garbageMult;
             this.mythicalMult += spot.mythicalMult;
         }
+        ApplyBait();
         spawnTime += Time.time;
         state = State.WAITING;
     }
@@ -238,13 +252,18 @@ public class FishingRodScript : NetworkBehaviour
 
     private void CatchFish()
     {
-        if (PlayerManager.Local.RecordCatch(_catch))
+        if (_player.RecordCatch(_catch))
             Debug.Log($"Record catch! {_catch.size:F2} in");
-        if (PlayerManager.Local.AddToInventory(_catch))                                  
+
+        if (_player.AddToInventory(_catch))                                  
             Debug.Log($"You caught {_catch.Species().fishName}! Sell price: {_catch.SellPrice()}");                       
         else
             Debug.Log($"You caught {_catch.Species().fishName} but your bag is full :(");
+
+        _player.money += (int)catchValue;
+
         if (_spot != null) _spot.DecrementFish();
+        ConsumeBait();
     }
 
     bool GetSpawnPoint(Vector3 bobberPos, out Vector3 spawn)
@@ -253,7 +272,7 @@ public class FishingRodScript : NetworkBehaviour
         for (int i = 0; i < 20; i++)
         {
             // pick a random spot between 5-12 meters out
-            Vector2 circle = Random.insideUnitCircle.normalized * Random.Range(5f, 12f);
+            Vector2 circle = UnityEngine.Random.insideUnitCircle.normalized * UnityEngine.Random.Range(5f, 12f);
             spawn = bobberPos + new Vector3(circle.x, 0f, circle.y);
             if (!Physics.Linecast(bobberPos, spawn, terrainLayer, QueryTriggerInteraction.Collide))
                 return true;
@@ -264,6 +283,7 @@ public class FishingRodScript : NetworkBehaviour
 
     public CaughtFish PickRandFish()
     {
+        FishRegistry registry = FishRegistry.Instance;
         Fish.Rarity rarity = RollRarity();
         IReadOnlyList<Fish> pool = registry.GetFishByTuple(currHabitat, rarity);
 
@@ -273,8 +293,7 @@ public class FishingRodScript : NetworkBehaviour
             pool = registry.GetFishByTuple(currHabitat, rarity);
         }
         if (pool.Count == 0) return null;
-
-        return new CaughtFish(pool[Random.Range(0, pool.Count)]);
+        return new CaughtFish(pool[UnityEngine.Random.Range(0, pool.Count)], sellValue);
     }
 
     private Fish.Rarity RollRarity()
@@ -285,13 +304,74 @@ public class FishingRodScript : NetworkBehaviour
         float e = exclusiveChance * exclusiveMult;
         float m = mythicalChance * mythicalMult;
 
-        float roll = Random.value * (g + c + r + e + m);
+        float roll = UnityEngine.Random.value * (g + c + r + e + m);
 
         if ((roll -= g) < 0f) return Fish.Rarity.GARBAGE;
         if ((roll -= c) < 0f) return Fish.Rarity.COMMON;
         if ((roll -= r) < 0f) return Fish.Rarity.RARE;
         if ((roll -= e) < 0f) return Fish.Rarity.EXCLUSIVE;
         return Fish.Rarity.MYTHICAL;
+    }
+
+    void ApplyBait()
+    {
+        for (int i = 0; i < _player.baits.Count; i++)
+        {
+            BaitSlot slot = _player.baits[i];
+            if (slot.count <= 0) continue;
+            Bait bait = BaitRegistry.Instance.GetBaitById(slot.id);
+            if (bait == null) continue;
+
+            foreach (StatModifier m in bait.modifiers)
+            {
+                switch (m.stat)
+                {
+                    case BoonStat.SPAWN_TIME:
+                        spawnTime = Mod(spawnTime, m);
+                        break;
+                    case BoonStat.SWIM_TIME:
+                        swimTime = Mod(swimTime, m);
+                        break;
+                    case BoonStat.GARBAGE_WEIGHT:
+                        garbageMult = Mod(garbageMult, m);
+                        break;
+                    case BoonStat.RARE_WEIGHT:
+                        rareMult = Mod(rareMult, m);
+                        break;
+                    case BoonStat.EXCLUSIVE_WEIGHT:
+                        exclusiveMult = Mod(exclusiveMult, m);
+                        break;
+                    case BoonStat.MYTHICAL_WEIGHT:
+                        mythicalMult = Mod(mythicalMult, m);
+                        break;
+                    case BoonStat.SELL_VALUE:
+                        sellValue = Mod(sellValue, m);
+                        break;
+                    case BoonStat.CATCH_MONEY:
+                        catchValue = Mod(catchValue, m);
+                        break;
+                    default:
+                        Debug.Log($"Unimplemented boon {m.stat}");
+                        break;
+                }
+            }
+            foreach (BoonEffect e in bait.effects) e.OnCast(this);
+        }
+    }
+
+    static float Mod(float value, StatModifier m)
+    {
+        return m.modifier == Modifier.MULTIPLY ? value * m.amount : value + m.amount;
+    }
+
+    void ConsumeBait()
+    {
+        for (int i = 0; i < _player.baitSize; i++)
+        {
+            BaitSlot slot = _player.baits[i];
+            slot.count--;
+            _player.baits[i] = slot.count > 0 ? slot : default;
+        }
     }
 
     void OnBobberChanged(GameObject oldBobber, GameObject newBobber)

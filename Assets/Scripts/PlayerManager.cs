@@ -11,8 +11,10 @@ public class PlayerManager : NetworkBehaviour
     [SerializeField] PlayerUI playerUI;
     private List<GameObject> inRange = new();
     public readonly SyncList<CaughtFish> inventory = new();
+    public readonly SyncList<BaitSlot> baits = new();
     public readonly SyncDictionary<string, float> records = new();
     public int inventorySize = 9;
+    public int baitSize = 3;
     public bool cursorLocked = true;
     [SyncVar] public int money;
     [SerializeField] ShopUI shopUI;
@@ -31,11 +33,17 @@ public class PlayerManager : NetworkBehaviour
         {
             inventory.Add(new CaughtFish());
         }
+        baits.Clear();
+        for (int i = 0; i < baitSize; i++)
+        {
+            baits.Add(new BaitSlot());
+        }
     }
 
     public override void OnStopServer()
     {
-        CharacterRegistry.Release(_save.guid);
+        if (_save != null)
+            CharacterRegistry.Release(_save.guid);
     }
 
     // void Awake()
@@ -259,7 +267,8 @@ public class PlayerManager : NetworkBehaviour
         {
             newRecords.Add(new RecordEntry(pair.Key, pair.Value));
         }
-        SaveData _new = new(SessionData.SelectedCharacter.guid, _save.characterName, money, newInventory, newRecords);
+        SaveData _new = new(SessionData.SelectedCharacter.guid, SessionData.SelectedCharacter.characterName,
+            money, newInventory, newRecords);
         try
         {
             SaveSystem.Save(_new);
