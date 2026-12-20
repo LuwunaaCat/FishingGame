@@ -14,6 +14,9 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::Fish
   fishName: Stickleback
   catchText: 
+  description: 'Sticklebacks are endemic to the temperate zone and are most commonly found in the ocean, but some can be found in fresh water. Sticklebacks are carnivorous, feeding on small animals such as insects, crustaceans and fish larvae. Sticklebacks are characterised by the presence of strong and clearly isolated spines in their dorsal fins. An unusual feature of sticklebacks is that they have no scales, although some species have bony armour plates.
+
+    https://en.wikipedia.org/wiki/Stickleback#Description'
   rarity: 1
   habitats: 00000000i
   sizeRange: {x: 1, y: 4}

@@ -14,9 +14,10 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::Fish
   fishName: Bitterling
   catchText: 
+  description: 'Bitterling is a large species of several small, carplike fish of the family Cyprinidae. Native to clear, stony streams of central and southern Europe, the bitterling is a silvery fish of little economic value, about 5 to 7.5 centimetres (2 to 3 inches) long. '
   rarity: 1
   habitats: 00000000i
-  sizeRange: {x: 1, y: 4}
+  sizeRange: {x: 2, y: 3}
   icon: {fileID: 21300000, guid: 13e04b4a5d86f4e4b93cdc945279cfe4, type: 3}
   modelPrefab: {fileID: 0}
   id: 004

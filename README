@@ -8,7 +8,7 @@ C:\Users\\[user]\AppData\LocalLow\DefaultCompany\FishingGame\characters
 - Similar to Fortnite, you can fish in plain water, or at fishing spots for better fish/faster waiting time
 - Fishing spots will be visible by ripples in the water, and you'll be able to see fish swimming in the water at that spot
 - When you cast your line into the water, a fish will spawn shortly after and start swimming towards the bobber/hook
-    - Fishing at a fishing spot will divide the spawn time and swim time in half, and increase odds of rarer fish
+    - Fishing at a fishing spot will reduce the spawn time and swim time, and increase odds of rarer fish
 - You'll have to time your pull sequence with when the fish touches the hook
     - There will be a nibble where the bobber will sink under the water (but the approach will be visible)
     - If the player does not start to reel in on time, the fish will escape and (steal the bait)
@@ -17,11 +17,63 @@ C:\Users\\[user]\AppData\LocalLow\DefaultCompany\FishingGame\characters
     - Time the reel
     - Mash to a certain threshold
     - Time the final pull
-- None of the events will be reaction based, it will all be timed or skill based
 - The fish will be chosen upon it spawning (after the bobber has been cast, before the quicktime events)
     - There will be a general shadow sprite, which will scale based on the fish's size
     - Any garbage will have a sprite similar to a "medium sized" fish, though I may change it based on feedback later
 - The fish will have a quality based on how well you perform in the quicktime events
+
+# Ideas for bait:
+- Faster spawn/swim time
+- Increased odds for rare fish
+- Doubles hook's boon
+- idk i didn't really think about this part :sob:
+
+# What you can do with fish
+- Show them off to friends (like Animal Crossing)
+- Make them toy houses and display them
+- Sell them for cash
+
+# Ideas for achievements:
+- Fished a compendium page
+    - One for each habitat, including trash, excluding mythical fish
+- Catch all fish in a habitat at maximum quality
+- Sell a fish for X amount of money
+- Complete an Adventure
+- Complete 10 Adventures
+
+- Each achievement will give you either a hook, or a possible character customization
+
+# Ideas for hooks (boons):
+- Faster spawn time
+- Faster swim time
+- Gain money for each catch
+- Increased money for selling fish
+- Never catch garbage
+- Longer fishing line range
+- Increased odds for rare fish
+- Spawn a gold fishing spot nearby (chance to spawn mythical fish)
+    - One use (repeatable quest) vs One use per irl day
+
+# Ideas for character customization:
+- Base (cat):
+    - Fur color (White, gray, orange, tan, or black)
+    - Light belly color
+- From achievements:
+    - Tail patterns
+    - Arm patterns
+    - Leg patterns
+    - Face/ear patterns
+    - Heterochromia
+    - Accessories (jewelery)
+
+# Adventures
+- Similar to Animal Crossing: New Leaf Kappa island minigames and Pokemon SwSh Dynamax Adventures
+    - You need to catch a certain amount of fish before in a certain amount of time
+    - You can chose which habitat you go to before the round starts
+    - You need to pass a certain amount of rounds (4?) before moving on to the "final boss"
+- Fish will be harder to catch, requiring more quicktime events than normal
+- You'll be able to start the adventure with one boon you have already collected in multiplayer
+- Each level you'll have the opportunity to either quit there and save your rewards, or like Deadlock Street Brawl/Gunfire Reborn, pick from one of 3 possible boons and continue onwards
 
 # DONE:
 - Player Movement

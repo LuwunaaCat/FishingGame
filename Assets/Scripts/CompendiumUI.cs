@@ -53,15 +53,29 @@ public class CompendiumUI : MonoBehaviour
 
     void ShowPage()
     {
-        // if this is the mythical page
+        var records = PlayerManager.Local.records;
+
+        foreach(CompendiumEntry entry in _entries)
+            Destroy(entry.gameObject);
+        _entries.Clear();
+
+        // if this is the trash page
         if (_currPage == Enum.GetValues(typeof(Fish.Habitat)).Length)
         {
-            var fishes = FishRegistry.Instance.GetFishByRarity(Fish.Rarity.MYTHICAL);
-            var records = PlayerManager.Local.records;
+            // because trash is in every habitat, we only need to check one
+            var fishes = FishRegistry.Instance.GetFishByTuple(Fish.Habitat.GRASSLANDS_POND, Fish.Rarity.GARBAGE);
 
-            foreach(CompendiumEntry entry in _entries)
-                Destroy(entry.gameObject);
-            _entries.Clear();
+            for(int i = 0; i < fishes.Count; i++)
+            {
+                _entries.Add(Instantiate(entryPrefab, entryContainer));
+                _entries[i].Set(fishes[i], records.TryGetValue(fishes[i].id, out float best), best);
+            }
+            title.text = "Garbage";
+        }
+        // if this is the mythical page
+        else if (_currPage == Enum.GetValues(typeof(Fish.Habitat)).Length + 1)
+        {
+            var fishes = FishRegistry.Instance.GetFishByRarity(Fish.Rarity.MYTHICAL);
 
             for(int i = 0; i < fishes.Count; i++)
             {
@@ -70,16 +84,11 @@ public class CompendiumUI : MonoBehaviour
             }
             title.text = "Mythical Fish";
         }
-        // if its a normal page
+        // if its a normal habitat page
         else
         {
             Fish.Habitat habitat = (Fish.Habitat)_currPage;
             var fishes = FishRegistry.Instance.GetFishByHabitat(habitat);
-            var records = PlayerManager.Local.records;
-
-            foreach(CompendiumEntry entry in _entries)
-                Destroy(entry.gameObject);
-            _entries.Clear();
 
             int numTrash = 0;
             for(int i = 0; i < fishes.Count; i++) 
@@ -99,7 +108,7 @@ public class CompendiumUI : MonoBehaviour
     // +1 for next page, -1 for previous page
     public void ChangePage(int x)
     {
-        if (_currPage + x >= 0 && _currPage + x < Enum.GetValues(typeof(Fish.Habitat)).Length + 1)
+        if (_currPage + x >= 0 && _currPage + x < Enum.GetValues(typeof(Fish.Habitat)).Length + 2)
             _currPage += x;
         ShowPage();
     }

@@ -14,6 +14,9 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::Fish
   fishName: Common Rudd
   catchText: 
+  description: 'This species can be identified by the yellow eye color, and a big red spot above the pupil, that can be more or less conspicuous. The rudd has an upturned mouth allowing it to feed easily at the top of the water. The placement of the dorsal fin is towards the rear which is even visible in very young fish. There are normally only one or two scales between the tip of the pelvic fins and the anal fins, with characteristically yellowish green skin.
+
+    https://en.wikipedia.org/wiki/Common_rudd#Identification'
   rarity: 1
   habitats: 00000000i
   sizeRange: {x: 5, y: 15}

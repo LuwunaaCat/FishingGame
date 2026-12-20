@@ -14,6 +14,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::Fish
   fishName: Bluegill
   catchText: 
+  description: "The bluegill is noted for the large black appendage on each side of the posterior edge of the gill covers as well as the base of the dorsal fin. The sides of its head and chin are commonly a dark shade of blue, hence the name \"bluegill\", however it typically has a yellowish breast and abdomen. The fish usually displays 5\u20139 vertical bars on the sides of its body immediately after being caught as part of its threat display. The bluegill has anywhere from 42 to 53 rays along the entirety of their body!\nhttps://en.wikipedia.org/wiki/Bluegill#Description"
   rarity: 1
   habitats: 00000000i
   sizeRange: {x: 4, y: 12}

@@ -7,6 +7,7 @@ public class Fish : ScriptableObject
     public enum Habitat { GRASSLANDS_POND, GRASSLANDS_RIVER, DESERT_OASIS, FOREST_POND, FOREST_RIVER, MOUNTAIN_PEAK, CLIFFSIDE, OCEAN, LOVERS_LAKE }
     public string fishName;
     public string catchText;
+    [TextArea(3, 8)] public string description;
     public Rarity rarity;
     public Habitat[] habitats;
     public Vector2 sizeRange; // x = min, y = max (inches)
@@ -14,35 +15,23 @@ public class Fish : ScriptableObject
     public GameObject modelPrefab;
     public string id;
 
-    void OnValidate()
-    {
-        id = name.Substring(0, 3);
-    }
+    void OnValidate() => id = name.Substring(0, 3);
 
     static public string ToString(Habitat habitat)
     {
-        switch (habitat)
+        return habitat switch
         {
-            case Habitat.GRASSLANDS_POND:
-                return "Grassland Pond";
-            case Habitat.GRASSLANDS_RIVER:
-                return "Grassland River";
-            case Habitat.DESERT_OASIS:
-                return "Desert Oasis";
-            case Habitat.FOREST_POND:
-                return "Forest Pond";
-            case Habitat.FOREST_RIVER:
-                return "Forest River";
-            case Habitat.MOUNTAIN_PEAK:
-                return "Mountain Peak";
-            case Habitat.CLIFFSIDE:
-                return "Cliffside";
-            case Habitat.OCEAN:
-                return "Ocean";
-            case Habitat.LOVERS_LAKE:
-                return "Lover's Lake";
-        }
-        return "Fish.ToString Failed";
+            Habitat.GRASSLANDS_POND => "Grassland Pond",
+            Habitat.GRASSLANDS_RIVER => "Grassland River",
+            Habitat.DESERT_OASIS => "Desert Oasis",
+            Habitat.FOREST_POND => "Forest Pond",
+            Habitat.FOREST_RIVER => "Forest River",
+            Habitat.MOUNTAIN_PEAK => "Mountain Peak",
+            Habitat.CLIFFSIDE => "Cliffside",
+            Habitat.OCEAN => "Ocean",
+            Habitat.LOVERS_LAKE => "Lover's Lake",
+            _ => "Fish.ToString Failed",
+        };
     }
 
 }
@@ -62,7 +51,7 @@ public class CaughtFish
         return (int)((int)fish.rarity * sizeRatio * 30f);
     }
 
-    public CaughtFish() { id = "000"; }
+    public CaughtFish() => id = "000";
 
     public CaughtFish(Fish species)
     {
@@ -76,11 +65,7 @@ public class CaughtFish
         this.size = size;
     }
 
-    public Fish Species()
-    {
-        return id == "000" ? null : FishRegistry.Instance.GetFishById(id);
-    }
+    public Fish Species() => id == "000" ? null : FishRegistry.Instance.GetFishById(id);
 
     public bool IsEmpty => id == "000";
-
 }
