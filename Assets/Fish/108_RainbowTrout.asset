@@ -17,6 +17,6 @@ MonoBehaviour:
   rarity: 3
   habitats: 01000000i
   sizeRange: {x: 8, y: 18}
-  icon: {fileID: 0}
+  icon: {fileID: 21300000, guid: eb07897b678762042aab5c688c3b255e, type: 3}
   modelPrefab: {fileID: 0}
   id: 108

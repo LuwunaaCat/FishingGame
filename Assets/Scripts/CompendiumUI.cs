@@ -53,30 +53,53 @@ public class CompendiumUI : MonoBehaviour
 
     void ShowPage()
     {
-        Fish.Habitat habitat = (Fish.Habitat)_currPage;
-        List<Fish> fishes = FishRegistry.Instance.GetFishByHabitat(habitat);
-        var records = PlayerManager.Local.records;
-        
-        foreach(CompendiumEntry entry in _entries)
-            Destroy(entry.gameObject);
-        _entries.Clear();
-
-        int numTrash = 0;
-        for(int i = 0; i < fishes.Count; i++) 
+        // if this is the mythical page
+        if (_currPage == Enum.GetValues(typeof(Fish.Habitat)).Length)
         {
-            if (fishes[i].habitats.Length != 0)    // don't show trash on every page
+            var fishes = FishRegistry.Instance.GetFishByRarity(Fish.Rarity.MYTHICAL);
+            var records = PlayerManager.Local.records;
+
+            foreach(CompendiumEntry entry in _entries)
+                Destroy(entry.gameObject);
+            _entries.Clear();
+
+            for(int i = 0; i < fishes.Count; i++)
             {
                 _entries.Add(Instantiate(entryPrefab, entryContainer));
-                _entries[i - numTrash].Set(fishes[i], records.TryGetValue(fishes[i].id, out float best), best);
-            } else numTrash++;
+                _entries[i].Set(fishes[i], records.TryGetValue(fishes[i].id, out float best), best);
+            }
+            title.text = "Mythical Fish";
         }
-        title.text = Fish.ToString(habitat);
+        // if its a normal page
+        else
+        {
+            Fish.Habitat habitat = (Fish.Habitat)_currPage;
+            var fishes = FishRegistry.Instance.GetFishByHabitat(habitat);
+            var records = PlayerManager.Local.records;
+
+            foreach(CompendiumEntry entry in _entries)
+                Destroy(entry.gameObject);
+            _entries.Clear();
+
+            int numTrash = 0;
+            for(int i = 0; i < fishes.Count; i++) 
+            {
+                // don't show trash on every page
+                if (fishes[i].habitats.Length != 0)
+                {
+                    _entries.Add(Instantiate(entryPrefab, entryContainer));
+                    _entries[i - numTrash].Set(fishes[i], records.TryGetValue(fishes[i].id, out float best), best);
+                } else numTrash++;
+
+            }
+            title.text = Fish.ToString(habitat);
+        }
     }
 
     // +1 for next page, -1 for previous page
     public void ChangePage(int x)
     {
-        if (_currPage + x >= 0 && _currPage + x < Enum.GetValues(typeof(Fish.Habitat)).Length)
+        if (_currPage + x >= 0 && _currPage + x < Enum.GetValues(typeof(Fish.Habitat)).Length + 1)
             _currPage += x;
         ShowPage();
     }

@@ -10,3 +10,12 @@
 *.csproj
 *.sln
 *.user
+
+# git commands cuz i will forget
+# --
+# git pull (to resolve conflicts)
+# --to push--
+# git add .
+# git status
+# git commit -m "message"
+# git push

@@ -1,6 +1,28 @@
 # FishingGame
 Repo for the fishing game ive been developing
 
+Save files save to
+C:\Users\\[user]\AppData\LocalLow\DefaultCompany\FishingGame\characters
+
+# How fishing works
+- Similar to Fortnite, you can fish in plain water, or at fishing spots for better fish/faster waiting time
+- Fishing spots will be visible by ripples in the water, and you'll be able to see fish swimming in the water at that spot
+- When you cast your line into the water, a fish will spawn shortly after and start swimming towards the bobber/hook
+    - Fishing at a fishing spot will divide the spawn time and swim time in half, and increase odds of rarer fish
+- You'll have to time your pull sequence with when the fish touches the hook
+    - There will be a nibble where the bobber will sink under the water (but the approach will be visible)
+    - If the player does not start to reel in on time, the fish will escape and (steal the bait)
+    - If the player reels in too early, the fish will also escape
+- Depending on the rarity, you might also have to:
+    - Time the reel
+    - Mash to a certain threshold
+    - Time the final pull
+- None of the events will be reaction based, it will all be timed or skill based
+- The fish will be chosen upon it spawning (after the bobber has been cast, before the quicktime events)
+    - There will be a general shadow sprite, which will scale based on the fish's size
+    - Any garbage will have a sprite similar to a "medium sized" fish, though I may change it based on feedback later
+- The fish will have a quality based on how well you perform in the quicktime events
+
 # DONE:
 - Player Movement
 - Water

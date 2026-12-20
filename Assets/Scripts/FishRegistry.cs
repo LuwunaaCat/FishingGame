@@ -16,6 +16,11 @@ public class FishRegistry : MonoBehaviour
 
         foreach (var fish in allFish)
         {
+            // add fish to byID dictionary
+            if (!_byId.TryAdd(fish.id, fish))
+                Debug.LogError($"A fish with this ID already exists! {fish.fishName} - {fish.id} and {_byId[fish.id].fishName}");
+
+            // if a fish has no habitat, apply to it all
             if (fish.habitats.Length == 0)
             {
                 if (fish.rarity != Fish.Rarity.GARBAGE)
@@ -30,13 +35,11 @@ public class FishRegistry : MonoBehaviour
                 }
                 continue;
             }
+            // register a fish for each of its habitats
             foreach (var habitat in fish.habitats)
             {
                 Register(habitat, fish);
             }
-
-            if (!_byId.TryAdd(fish.id, fish))
-                Debug.LogError($"A fish with this ID already exists! {fish.fishName} - {fish.id} and {_byId[fish.id].fishName}");
         }
     }
 
@@ -58,16 +61,48 @@ public class FishRegistry : MonoBehaviour
         return _byId.TryGetValue(id, out Fish value) ? value : null;
     }
 
-    public List<Fish> GetFishByHabitat(Fish.Habitat habitat)
+    public IReadOnlyList<Fish> GetFishByHabitat(Fish.Habitat habitat, bool includeMythical = false)
     {
         List<Fish> result = new();
-        foreach(Fish.Rarity rarity in Enum.GetValues(typeof(Fish.Rarity)))
+        if (!includeMythical)
         {
-            if (!_lookup.TryGetValue((habitat, rarity), out List<Fish> fishes))
-                continue;
+            foreach(Fish.Rarity rarity in Enum.GetValues(typeof(Fish.Rarity)))
+            {
+                if (rarity == Fish.Rarity.MYTHICAL) break;
+                if (!_lookup.TryGetValue((habitat, rarity), out List<Fish> fishes))
+                    continue;
 
-            foreach (Fish fish in fishes)
-                result.Add(fish);
+                foreach (Fish fish in fishes)
+                    result.Add(fish);
+            }
+            return result;
+        }
+        else
+        {
+            foreach(Fish.Rarity rarity in Enum.GetValues(typeof(Fish.Rarity)))
+            {
+                if (!_lookup.TryGetValue((habitat, rarity), out List<Fish> fishes))
+                    continue;
+
+                foreach (Fish fish in fishes)
+                    result.Add(fish);
+            }
+            return result;
+
+        }
+    }
+
+    public IReadOnlyList<Fish> GetFishByRarity(Fish.Rarity rarity)
+    {
+        List<Fish> result = new();
+
+        foreach (Fish.Habitat h in Enum.GetValues(typeof(Fish.Habitat)))
+        {
+            if (_lookup.TryGetValue((h, rarity), out List<Fish> fishes))
+            {
+                foreach(Fish fish in fishes)
+                    result.Add(fish);
+            }
         }
         return result;
     }

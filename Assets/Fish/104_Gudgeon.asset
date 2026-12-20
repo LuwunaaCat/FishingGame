@@ -13,10 +13,10 @@ MonoBehaviour:
   m_Name: 104_Gudgeon
   m_EditorClassIdentifier: Assembly-CSharp::Fish
   fishName: Gudgeon
-  catchText: 
+  catchText: '"Gobio gobio!" It says'
   rarity: 1
   habitats: 01000000i
   sizeRange: {x: 1, y: 4}
-  icon: {fileID: 0}
+  icon: {fileID: 21300000, guid: dbd609623edf5404ea05aebab600c916, type: 3}
   modelPrefab: {fileID: 0}
   id: 104
