@@ -44,9 +44,9 @@ public class ShopUI : MonoBehaviour
             img.sprite = null;
             return;
         }
-        if (index >= PlayerManager.Local.inventory.Count) return;
+        if (index >= PlayerManager.Local.fishInventory.Count) return;
 
-        CaughtFish caught = PlayerManager.Local.inventory[index];
+        CaughtFish caught = PlayerManager.Local.fishInventory[index];
         if (caught.IsEmpty || caught.Species() == null)
         {
             text.text = "Empty Slot!";

@@ -39,6 +39,7 @@ public class FishingRodScript : NetworkBehaviour
     WaterBody _water;
     FishingSpot _spot;
     PlayerManager _player;
+    readonly List<string> _usedBaitIDs = new();
 
     void Start()
     {
@@ -47,9 +48,8 @@ public class FishingRodScript : NetworkBehaviour
 
     void Update()
     {
-        if (isLocalPlayer)
+        if (isLocalPlayer && _player.cursorLocked)
         {
-            if (!PlayerManager.Local.cursorLocked) return;
             HandleInput();
         }
         if (isServer)
@@ -133,6 +133,7 @@ public class FishingRodScript : NetworkBehaviour
             case State.APPROACHING:
                 if (Time.time >= _arriveAt) 
                 {
+                    ConsumeBait();
                     _water.SpawnRipple(_bobber.transform.position);
                     _departAt = Time.time + 3f;
                     state = State.NIBBLING;
@@ -200,6 +201,8 @@ public class FishingRodScript : NetworkBehaviour
         _bobber = null;
         if (_shadow != null) NetworkServer.Destroy(_shadow);
         _shadow = null;
+
+        _usedBaitIDs.Clear();
     }
 
     void HandlePull()
@@ -263,7 +266,6 @@ public class FishingRodScript : NetworkBehaviour
         _player.money += (int)catchValue;
 
         if (_spot != null) _spot.DecrementFish();
-        ConsumeBait();
     }
 
     bool GetSpawnPoint(Vector3 bobberPos, out Vector3 spawn)
@@ -315,13 +317,15 @@ public class FishingRodScript : NetworkBehaviour
 
     void ApplyBait()
     {
-        for (int i = 0; i < _player.baits.Count; i++)
+        _usedBaitIDs.Clear();
+        for (int i = 0; i < _player.equippedBaits.Count; i++)
         {
-            BaitSlot slot = _player.baits[i];
-            if (slot.count <= 0) continue;
-            Bait bait = BaitRegistry.Instance.GetBaitById(slot.id);
+            string id = _player.equippedBaits[i];
+            if (_player.baitInventory[id] <= 0) continue;
+            Bait bait = BaitRegistry.Instance.GetBaitById(id);
             if (bait == null) continue;
 
+            _usedBaitIDs.Add(id);
             foreach (StatModifier m in bait.modifiers)
             {
                 switch (m.stat)
@@ -359,19 +363,16 @@ public class FishingRodScript : NetworkBehaviour
         }
     }
 
+    void ConsumeBait()
+    {
+        if (_usedBaitIDs.Count <= 0) return;
+        _player.ConsumeBait(_usedBaitIDs);
+        _usedBaitIDs.Clear();
+    }
+
     static float Mod(float value, StatModifier m)
     {
         return m.modifier == Modifier.MULTIPLY ? value * m.amount : value + m.amount;
-    }
-
-    void ConsumeBait()
-    {
-        for (int i = 0; i < _player.baitSize; i++)
-        {
-            BaitSlot slot = _player.baits[i];
-            slot.count--;
-            _player.baits[i] = slot.count > 0 ? slot : default;
-        }
     }
 
     void OnBobberChanged(GameObject oldBobber, GameObject newBobber)

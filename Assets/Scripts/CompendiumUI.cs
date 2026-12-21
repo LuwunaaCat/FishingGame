@@ -53,7 +53,7 @@ public class CompendiumUI : MonoBehaviour
 
     void ShowPage()
     {
-        var records = PlayerManager.Local.records;
+        var records = PlayerManager.Local.fishRecords;
 
         foreach(CompendiumEntry entry in _entries)
             Destroy(entry.gameObject);
@@ -94,7 +94,7 @@ public class CompendiumUI : MonoBehaviour
             for(int i = 0; i < fishes.Count; i++) 
             {
                 // don't show trash on every page
-                if (fishes[i].habitats.Length != 0)
+                if (fishes[i].rarity != Fish.Rarity.GARBAGE)
                 {
                     _entries.Add(Instantiate(entryPrefab, entryContainer));
                     _entries[i - numTrash].Set(fishes[i], records.TryGetValue(fishes[i].id, out float best), best);

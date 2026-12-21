@@ -9,6 +9,7 @@
 .idea/
 *.csproj
 *.sln
+*.slnx
 *.user
 
 # git commands cuz i will forget

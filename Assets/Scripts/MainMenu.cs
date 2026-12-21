@@ -1,3 +1,4 @@
+using System;
 using System.Collections.Generic;
 using Mirror;
 using TMPro;
@@ -81,8 +82,8 @@ public class MainMenu : MonoBehaviour
     public void ConfirmChar()
     {
         string charName = string.IsNullOrWhiteSpace(nameInput.text) ? "Angler" : nameInput.text.Trim();
-        var save = new SaveData(System.Guid.NewGuid().ToString(), charName, 0,
-                                new List<CaughtFish>(), new List<RecordEntry>());
+        var save = new SaveData(System.Guid.NewGuid().ToString(), charName, 0, new List<CaughtFish>(),
+            new List<RecordEntry>(), new List<string>(), new List<BaitEntry>(), new List<string>());
         SaveSystem.Save(save);
         StartGame(save);
     }

@@ -10,11 +10,14 @@ public class PlayerManager : NetworkBehaviour
     [SerializeField] GameObject UI;
     [SerializeField] PlayerUI playerUI;
     private List<GameObject> inRange = new();
-    public readonly SyncList<CaughtFish> inventory = new();
-    public readonly SyncList<BaitSlot> baits = new();
-    public readonly SyncDictionary<string, float> records = new();
+    public readonly SyncList<CaughtFish> fishInventory = new();
+    public readonly SyncDictionary<string, float> fishRecords = new();
+    public readonly SyncHashSet<string> unlockedBait = new();   // what bait the shops can sell
+    public readonly SyncDictionary<string, int> baitInventory = new();  // how much of each bait does the player have
+    public readonly SyncList<string> equippedBaits = new();    // what bait(s) the player currently has equipped
     public int inventorySize = 9;
-    public int baitSize = 3;
+    public int baitStackSize = 99;
+    public int maxBaitEquipped = 3;
     public bool cursorLocked = true;
     [SyncVar] public int money;
     [SerializeField] ShopUI shopUI;
@@ -28,15 +31,10 @@ public class PlayerManager : NetworkBehaviour
     public override void OnStartServer()
     {
         base.OnStartServer();
-        inventory.Clear();
+        fishInventory.Clear();
         for (int i = 0; i < inventorySize; i++)
         {
-            inventory.Add(new CaughtFish());
-        }
-        baits.Clear();
-        for (int i = 0; i < baitSize; i++)
-        {
-            baits.Add(new BaitSlot());
+            fishInventory.Add(new CaughtFish());
         }
     }
 
@@ -124,21 +122,78 @@ public class PlayerManager : NetworkBehaviour
             Fish species = data.inventory[i].Species();
             if (species == null) continue;
             float size = Mathf.Clamp(data.inventory[i].size, species.sizeRange.x, species.sizeRange.y);
-            inventory[i] = new CaughtFish(species.id, size);
+            fishInventory[i] = new CaughtFish(species.id, size);
         }
 
         foreach (RecordEntry r in data.records)
         {
             if (FishRegistry.Instance.GetFishById(r.fishID) != null)
-                records[r.fishID] = r.size;
+                fishRecords[r.fishID] = r.size;
+        }
+
+        foreach (string s in data.unlockedBait)
+        {
+            if (BaitRegistry.Instance.GetBaitById(s) != null)
+                unlockedBait.Add(s);
+        }
+
+        foreach (var v in data.baitInventory)
+        {
+            if (BaitRegistry.Instance.GetBaitById(v.id) != null)
+                baitInventory[v.id] = Mathf.Min(baitStackSize, v.amount);
+        }
+
+        for (int i = 0; i < data.equippedBaits.Count && i < maxBaitEquipped; i++)
+        {
+            string s = data.equippedBaits[i];
+            if (BaitRegistry.Instance.GetBaitById(s) != null && unlockedBait.Contains(s))
+                equippedBaits.Add(s);
         }
     }
+
+    void Save()
+    {
+        Debug.Log("Saving...");
+        List<CaughtFish> newInventory = new();
+        foreach(var f in fishInventory)
+            newInventory.Add(f);
+
+        List<RecordEntry> newRecords = new();
+        foreach(var pair in fishRecords)
+            newRecords.Add(new RecordEntry(pair.Key, pair.Value));
+
+        List<string> newBait = new();
+        foreach (var s in unlockedBait)
+            newBait.Add(s);
+
+        List<BaitEntry> newBaitInv = new();
+        foreach (var b in baitInventory)
+            newBaitInv.Add(new BaitEntry(b.Key, b.Value));
+        
+        List<string> newEqBait = new();
+        foreach (var b in equippedBaits)
+            newEqBait.Add(b);
+
+        SaveData _new = new(SessionData.SelectedCharacter.guid, SessionData.SelectedCharacter.characterName,
+            money, newInventory, newRecords, newBait, newBaitInv, newEqBait);
+        try
+        {
+            SaveSystem.Save(_new);
+            _dirty = false;
+            Debug.Log("Saved!");
+        }
+        catch (Exception e)
+        {
+            Debug.LogError($"Save failed! {e.Message}");
+        }
+    }
+
 
     [Server]
     public bool RecordCatch(CaughtFish fish)
     {
         if (fish.IsEmpty) return false;
-        if (records.TryAdd(fish.id, fish.size))
+        if (fishRecords.TryAdd(fish.id, fish.size))
         {
             _dirty = true;
             return true;
@@ -146,8 +201,8 @@ public class PlayerManager : NetworkBehaviour
         else
         {
             // if the fish caught is greater that the largest recorded size
-            if (records[fish.id] < fish.size) {
-                records[fish.id] = fish.size;
+            if (fishRecords[fish.id] < fish.size) {
+                fishRecords[fish.id] = fish.size;
                 return true;
             }
             return false;
@@ -158,9 +213,9 @@ public class PlayerManager : NetworkBehaviour
     public bool AddToInventory(CaughtFish obj, int index)
     {
         if (index >= inventorySize || index < 0) return false;
-        if (inventory[index].IsEmpty)
+        if (fishInventory[index].IsEmpty)
         {
-            inventory[index] = obj;
+            fishInventory[index] = obj;
             RefreshHotbar();
             return true;
         } else return false;
@@ -173,7 +228,7 @@ public class PlayerManager : NetworkBehaviour
         int index = NextOpenInventorySpace();
         if (index >= inventorySize || index == -1) return false;
 
-        inventory[index] = obj;
+        fishInventory[index] = obj;
         RefreshHotbar();
         return true;
     }
@@ -182,7 +237,7 @@ public class PlayerManager : NetworkBehaviour
     public void RemoveFromInventory(int index)
     {
         if (index < 0 || index >= inventorySize) return;
-        inventory[index] = new CaughtFish();
+        fishInventory[index] = new CaughtFish();
         RefreshHotbar();
     }
 
@@ -190,7 +245,7 @@ public class PlayerManager : NetworkBehaviour
     {
         for (int i = 0; i < inventorySize; i++)
         {
-            if (inventory[i].IsEmpty) return i;
+            if (fishInventory[i].IsEmpty) return i;
         }
         return -1;
     }
@@ -201,10 +256,10 @@ public class PlayerManager : NetworkBehaviour
         if (!NearShop()) return;
         if (index < 0 || index >= inventorySize) return;
 
-        CaughtFish caught = inventory[index];
+        CaughtFish caught = fishInventory[index];
         if (caught.id != expectedID) return;
         money += caught.SellPrice();
-        inventory[index] = new CaughtFish();
+        fishInventory[index] = new CaughtFish();
         RefreshHotbar();
         RefreshMoney();
     }
@@ -215,16 +270,16 @@ public class PlayerManager : NetworkBehaviour
         if (!NearShop()) return;
         for(int i = 0; i < inventorySize; i++)
         {
-            CaughtFish caught = inventory[i];
-            if (caught.IsEmpty) break;
+            CaughtFish caught = fishInventory[i];
+            if (caught.IsEmpty) continue;
             money += caught.SellPrice();
-            inventory[i] = new CaughtFish();
+            fishInventory[i] = new CaughtFish();
         }
         RefreshHotbar();
         RefreshMoney();
     }
 
-    public void RequestSell(int index) => CmdSell(index, inventory[index].id);
+    public void RequestSell(int index) => CmdSell(index, fishInventory[index].id);
     public void RequestSellAll() => CmdSellAll();
 
     bool NearShop()
@@ -237,13 +292,75 @@ public class PlayerManager : NetworkBehaviour
         return false;
     }
 
+
+    [Server]
+    public void GrantBait(string id, int amount)
+    {
+        if (amount < 1 || BaitRegistry.Instance.GetBaitById(id) == null) return;
+        unlockedBait.Add(id);
+        if (baitInventory.TryGetValue(id, out int have))
+        {
+            baitInventory[id] = Mathf.Min(have + amount, baitStackSize);
+        }
+    }
+
+    [Command]
+    public void CmdBuyBait(string id, int amount)
+    {
+        if (!NearShop()) return;
+        Bait bait = BaitRegistry.Instance.GetBaitById(id);
+        if (bait == null || !unlockedBait.Contains(id)) return;
+
+        baitInventory.TryGetValue(id, out int have);
+        amount = Mathf.Min(amount, baitStackSize - have);
+        if (amount < 1) return;
+
+        int cost = amount * bait.price;
+        if (money < cost) return;
+
+        money -= cost;
+        baitInventory[id] = have + amount;
+    }
+
+    [Command]
+    public void CmdEquipBait(string id)
+    {
+        if (!baitInventory.TryGetValue(id, out int have) || have <= 0) return;   // bait doesn't exist in inventory
+        if (equippedBaits.Contains(id)) return; // can't equip the same bait twice
+        if (!unlockedBait.Contains(id) || equippedBaits.Count >= maxBaitEquipped) return;
+        equippedBaits.Add(id);
+    }
+
+    [Command]
+    public void CmdUnequipBait(string id)
+    {
+        if (!equippedBaits.Contains(id)) return;   // no such bait is equipped
+        equippedBaits.Remove(id);
+    }
+
+    [Server]
+    public void ConsumeBait(IEnumerable<string> list)
+    {
+        foreach (string id in list)
+        {
+            if (!baitInventory.TryGetValue(id, out int have)) continue;
+            if (have <= 1)
+            {
+                equippedBaits.Remove(id);
+                baitInventory.Remove(id);
+            }
+            else
+                baitInventory[id] = have - 1;
+        }
+    }
+
     void RefreshHotbar()
     {
         for (int i = 0; i < playerUI.inventory.Length; i++)
         {
-            if (this.inventory[i].Species() == null)
+            if (this.fishInventory[i].Species() == null)
                 playerUI.inventory[i].sprite = null;
-            else playerUI.inventory[i].sprite = this.inventory[i].Species().icon;
+            else playerUI.inventory[i].sprite = this.fishInventory[i].Species().icon;
         }
         _dirty = true;
     }
@@ -252,33 +369,6 @@ public class PlayerManager : NetworkBehaviour
     {
         playerUI.money.text = $"Money: {this.money}";
         _dirty = true;
-    }
-
-    void Save()
-    {
-        Debug.Log("Saving...");
-        List<CaughtFish> newInventory = new();
-        foreach(var f in inventory)
-        {
-            newInventory.Add(f);
-        }
-        List<RecordEntry> newRecords = new();
-        foreach(var pair in records)
-        {
-            newRecords.Add(new RecordEntry(pair.Key, pair.Value));
-        }
-        SaveData _new = new(SessionData.SelectedCharacter.guid, SessionData.SelectedCharacter.characterName,
-            money, newInventory, newRecords);
-        try
-        {
-            SaveSystem.Save(_new);
-            _dirty = false;
-            Debug.Log("Saved!");
-        }
-        catch (Exception e)
-        {
-            Debug.LogError($"Save failed! {e.Message}");
-        }
     }
 
     void OnTriggerEnter(Collider other)

@@ -30,16 +30,3 @@ public abstract class BoonEffect : ScriptableObject
     public virtual void OnCast(FishingRodScript rod) { }
     public virtual void OnCatch(FishingRodScript rod, CaughtFish fish) { }
 }
-
-public class BaitSlot
-{
-    public BaitSlot() { }
-    public BaitSlot(string id, int count)
-    {
-        this.id = id;
-        this.count = count;
-    }
-    public string id;
-    public int count;
-    public Bait Bait() => BaitRegistry.Instance.GetBaitById(id);
-}

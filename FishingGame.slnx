@@ -12,5 +12,4 @@
   <Project Path="EncryptionTransportEditor.csproj" />
   <Project Path="Telepathy.csproj" />
   <Project Path="Mirror.CompilerSymbols.csproj" />
-  <Project Path="Assembly-CSharp-Editor.csproj" />
 </Solution>
