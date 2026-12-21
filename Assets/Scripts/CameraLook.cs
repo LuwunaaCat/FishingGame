@@ -1,20 +1,21 @@
 using UnityEngine;
 using UnityEngine.InputSystem;
 using Mirror;
+using FMODUnity;
 
 public class CameraLook : NetworkBehaviour
 {
     [SerializeField] Camera cam;
-    [SerializeField] AudioListener listener;
     public float sensitivity;
+    [SerializeField] StudioListener listener;
     public Transform playerBody;
     float xRotation = 0f;
 
     public override void OnStartLocalPlayer()
     {
         cam.enabled = true;
-        listener.enabled = true;
         enabled = true;
+        listener.enabled = true;
         Cursor.lockState = CursorLockMode.Locked;
     }
 

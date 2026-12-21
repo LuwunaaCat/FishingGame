@@ -356,11 +356,11 @@ public class PlayerManager : NetworkBehaviour
 
     void RefreshHotbar()
     {
-        for (int i = 0; i < playerUI.inventory.Length; i++)
+        for (int i = 0; i < playerUI.hotbar.Length; i++)
         {
             if (this.fishInventory[i].Species() == null)
-                playerUI.inventory[i].sprite = null;
-            else playerUI.inventory[i].sprite = this.fishInventory[i].Species().icon;
+                playerUI.hotbar[i].sprite = null;
+            else playerUI.hotbar[i].sprite = this.fishInventory[i].Species().icon;
         }
         _dirty = true;
     }

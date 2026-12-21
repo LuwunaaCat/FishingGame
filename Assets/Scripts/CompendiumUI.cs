@@ -2,15 +2,12 @@ using System;
 using System.Collections.Generic;
 using TMPro;
 using UnityEngine;
-using UnityEngine.InputSystem;
 using UnityEngine.UI;
 
 public class CompendiumUI : MonoBehaviour
 {
     static public bool isOpen;
     [SerializeField] GameObject book;
-    [SerializeField] InputActionReference toggleAction;
-    [SerializeField] InputActionReference closeAction;
     [SerializeField] CompendiumEntry entryPrefab;
     [SerializeField] Transform entryContainer;
     [SerializeField] Button nextButton, prevButton;
@@ -24,13 +21,7 @@ public class CompendiumUI : MonoBehaviour
         book.SetActive(false);
     }
 
-    void Update()
-    {
-        if (toggleAction.action.triggered) Toggle();
-        if (isOpen && closeAction.action.triggered) Close();
-    }
-
-    void Toggle()
+    public void Toggle()
     {
         if (PlayerManager.Local == null) return;
 
@@ -42,7 +33,7 @@ public class CompendiumUI : MonoBehaviour
         if (isOpen) ShowPage();
     }
 
-    void Close()
+    public void Close()
     {
         isOpen = false;
         PlayerManager.Local.cursorLocked = !isOpen;

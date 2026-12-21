@@ -14,6 +14,10 @@ public struct StatModifier
 [CreateAssetMenu(fileName = "Bait", menuName = "Fishing/Bait")]
 public class Bait : ScriptableObject
 {
+    public Bait()
+    {
+        id = "000";
+    }
     public string id;
     public string displayName;
     [TextArea(2, 5)] public string description;
@@ -21,6 +25,8 @@ public class Bait : ScriptableObject
     public int price;
     public StatModifier[] modifiers;
     public BoonEffect[] effects;    // only for special cases
+
+    public bool IsEmpty => id == "000";
 
     void OnValidate() => id = name.Substring(0, 3);
 }
