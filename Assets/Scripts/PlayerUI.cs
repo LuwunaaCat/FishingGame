@@ -12,13 +12,18 @@ public class PlayerUI : MonoBehaviour
     public TMP_Text money;
     bool _isOpen = false;
 
+    void Start()
+    {
+        CloseUI();
+    }
+
     void Update()
     {
         if (PlayerManager.Local == null) return;
 
         if (!_isOpen)
         {
-            if (toggleAction.action.triggered)
+            if (toggleAction.action.triggered && PlayerManager.Local.cursorLocked)
                 OpenUI();
         }
         else
@@ -32,6 +37,7 @@ public class PlayerUI : MonoBehaviour
     {
         _isOpen = true;
         Cursor.lockState = CursorLockMode.None;
+        Cursor.visible = true;
         PlayerManager.Local.cursorLocked = false;
         disambigUI.SetActive(true);
     }
@@ -40,6 +46,7 @@ public class PlayerUI : MonoBehaviour
     {
         _isOpen = false;
         Cursor.lockState = CursorLockMode.Locked;
+        Cursor.visible = false;
         PlayerManager.Local.cursorLocked = true;
         disambigUI.SetActive(false);
         CloseCompendium();

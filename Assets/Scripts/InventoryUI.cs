@@ -41,7 +41,7 @@ public class InventoryUI : MonoBehaviour
         foreach(var pair in baitInv)
         {
             GameObject g = Instantiate(baitPrefab, entryContainer);
-            g.GetComponent<BaitPrefab>().Initiailize(pair.Key);
+            g.GetComponent<BaitPrefab>().Initiailize(pair.Key, BaitPrefab.Space.INVENTORY);
         }
     }
 }

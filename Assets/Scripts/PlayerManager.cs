@@ -71,7 +71,7 @@ public class PlayerManager : NetworkBehaviour
             {
                 if (go != null && go.CompareTag("Shop"))
                 {
-                    shopUI.Toggle();
+                    shopUI.Open();
                     return;
                 }
             }

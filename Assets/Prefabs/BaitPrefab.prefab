@@ -337,7 +337,7 @@ MonoBehaviour:
       m_Calls:
       - m_Target: {fileID: 2816171125146200799}
         m_TargetAssemblyTypeName: BaitPrefab, Assembly-CSharp
-        m_MethodName: EquipBait
+        m_MethodName: Interact
         m_Mode: 1
         m_Arguments:
           m_ObjectArgument: {fileID: 0}
@@ -359,3 +359,6 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 6857c62a3e69a534fbf5a11b1147e1c4, type: 3}
   m_Name: 
   m_EditorClassIdentifier: '::'
+  text: {fileID: 8216321666003096834}
+  baitImage: {fileID: 4563515490047679850}
+  bait: {fileID: 0}

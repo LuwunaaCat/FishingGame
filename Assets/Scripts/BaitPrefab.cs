@@ -1,29 +1,72 @@
+using Mirror.Authenticators;
+using Mirror.BouncyCastle.Asn1.Misc;
+using TMPro;
 using UnityEngine;
 using UnityEngine.UI;
 
 public class BaitPrefab : MonoBehaviour
 {
-    Image image;
-    Bait bait;
+    public enum Space { NONE, STORE, INVENTORY }
+    [SerializeField] TMP_Text text;
+    [SerializeField] Image baitImage;
+    Image buttonImage;
+    public Bait bait;
     PlayerManager _player;
-    bool _canBuy = true;
-    public void Initiailize(string id)
+    bool _canUse = true;
+    Space space;
+    public void Initiailize(string id, Space space)
     {
+        this.space = space;
+
         _player = GetComponentInParent<PlayerManager>();
-        image = GetComponentInChildren<Image>();
+        buttonImage = GetComponentInChildren<Image>();
         bait = BaitRegistry.Instance.GetBaitById(id);
-        image.sprite = bait.icon;
-        if (_player.baitInventory[id] <= 0)
+        if (bait == null)
         {
-            image.color = Color.gray;
-            _canBuy = false;   
+            Debug.LogError($"Bait with ID {id} not found!");
+            return;
+        }
+        baitImage.sprite = bait.icon;
+        text.text = bait.displayName;
+
+        if (space == Space.INVENTORY)
+        {
+            
+            if (_player.baitInventory[id] <= 0)
+            {
+                buttonImage.color = Color.gray;
+                _canUse = false;   
+            }
+        } 
+        else if (space == Space.STORE)
+        {
+            if (!_player.unlockedBait.Contains(id))
+            {
+                Destroy(gameObject);
+            }    
         }
     }
 
-    public void EquipBait()
+    public void Interact()
     {
         if (bait == null || bait.IsEmpty) return;
-        if (_canBuy)
-            _player.CmdEquipBait(bait.id);
+        if (space == Space.INVENTORY)
+        {
+            if (_canUse && _player.equippedBaits.Count < _player.maxBaitEquipped)
+            {
+                _player.CmdEquipBait(bait.id);
+                _canUse = false;
+                buttonImage.color = Color.gray;
+                Debug.Log($"Equipped {bait.displayName} {bait.id}");            
+            }
+            else
+            {
+                Debug.Log("Failed to equip bait!");
+            }
+        }
+        else if (space == Space.STORE)
+        {
+            // idk what to put here
+        }
     }
 }
