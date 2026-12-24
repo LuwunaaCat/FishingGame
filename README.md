@@ -50,6 +50,10 @@ Adventure specific:
 - Rarer fish are more common, but take longer to arrive
 - Double sell value, but bag space is reduced
 
+# Ideas for treats (consumables):
+- Longer fishing line
+- Creates a gold fishing spot nearby
+- Changes the weather to rainy
 
 # Ideas for achievements:
 - Fish in every habitat
@@ -81,7 +85,7 @@ Adventure specific:
 
 # Ideas for character customization:
 - Base:
-    - Fur color (White, gray, orange, tan, or black)
+    - Fur color (Randomly assigned; White, gray, orange, tan, or black)
     - Opt light belly color
 - From achievements:
     - Tail patterns
@@ -91,7 +95,6 @@ Adventure specific:
     - Heterochromia
     - Accessories (jewelery)
 - Finishing the compendium
-    - Shark tail design
     - Special face paint design
 
 # Adventures
@@ -111,12 +114,14 @@ Adventure specific:
 - Compendium
 - Shop/selling
 - Save Data
-- Boons/Bait
-# TO-DO:
+- Bait (Boons)
 - Update inventory and shop to show/sell Bait
+# TO-DO:
+- Treats (Consumables)
 - Flesh out map
 - Biome system
 - Finish all fish names/descriptions/icons
+- Finish all bait items
 - Update compendium w/ buttons that show more details
 - Pause Menu
 - Achievements
@@ -125,3 +130,4 @@ Adventure specific:
 - FMOD Integration & music/sound effects
 - Adventures
 - Iridescent (shiny) fish
+- Polish game
