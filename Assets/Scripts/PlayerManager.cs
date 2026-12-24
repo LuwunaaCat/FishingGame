@@ -292,7 +292,6 @@ public class PlayerManager : NetworkBehaviour
         return false;
     }
 
-
     [Server]
     public void GrantBait(string id, int amount)
     {
@@ -314,12 +313,9 @@ public class PlayerManager : NetworkBehaviour
         baitInventory.TryGetValue(id, out int have);
         amount = Mathf.Min(amount, baitStackSize - have);
         if (amount < 1) return;
-
         int cost = amount * bait.price;
         if (money < cost) return;
-
         money -= cost;
-        baitInventory[id] = have + amount;
     }
 
     [Command]
@@ -329,6 +325,8 @@ public class PlayerManager : NetworkBehaviour
         if (equippedBaits.Contains(id)) return; // can't equip the same bait twice
         if (!unlockedBait.Contains(id) || equippedBaits.Count >= maxBaitEquipped) return;
         equippedBaits.Add(id);
+
+        GetComponentInChildren<InventoryUI>().UpdateBaitInv();
     }
 
     [Command]
@@ -336,6 +334,8 @@ public class PlayerManager : NetworkBehaviour
     {
         if (!equippedBaits.Contains(id)) return;   // no such bait is equipped
         equippedBaits.Remove(id);
+
+        GetComponentInChildren<InventoryUI>().UpdateBaitInv();
     }
 
     [Server]

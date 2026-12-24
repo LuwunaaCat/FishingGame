@@ -3,7 +3,8 @@ using UnityEngine;
 public class InventoryUI : MonoBehaviour
 {
     [SerializeField] GameObject baitPrefab, invPanel;
-    [SerializeField] Transform entryContainer;
+    [SerializeField] Transform baitEntryContainer;
+    [SerializeField] Transform treadEntryContainer;
     bool isOpen = false;
     void Start()
     {
@@ -19,7 +20,11 @@ public class InventoryUI : MonoBehaviour
         invPanel.SetActive(isOpen);
         Cursor.lockState = isOpen ? CursorLockMode.None : CursorLockMode.Locked;
         Cursor.visible = isOpen;
-        if (isOpen) ShowInv();
+        if (isOpen)
+        {
+            UpdateBaitInv();
+            UpdateTreatInv();
+        }
     }
 
     public void Close()
@@ -31,17 +36,31 @@ public class InventoryUI : MonoBehaviour
         Cursor.visible = false;
     }
 
-    void ShowInv()
+    public void UpdateBaitInv()
     {
-        foreach (Transform t in entryContainer) {
+        foreach (Transform t in baitEntryContainer)
             Destroy(t.gameObject);
-        }
+
         var baitInv = PlayerManager.Local.baitInventory;
+        var equipped = PlayerManager.Local.equippedBaits;
 
         foreach(var pair in baitInv)
         {
-            GameObject g = Instantiate(baitPrefab, entryContainer);
+            if (equipped.Contains(pair.Key)) continue;
+
+            GameObject g = Instantiate(baitPrefab, baitEntryContainer);
             g.GetComponent<BaitPrefab>().Initiailize(pair.Key, BaitPrefab.Space.INVENTORY);
         }
+
+        foreach(var bait in equipped)
+        {
+            GameObject g = Instantiate(baitPrefab, baitEntryContainer);
+            g.GetComponent<BaitPrefab>().Initiailize(bait, BaitPrefab.Space.EQUIPPED);
+        }
+    }
+
+    public void UpdateTreatInv()
+    {
+        // to be implemented
     }
 }
