@@ -151,7 +151,7 @@ public class PlayerManager : NetworkBehaviour
         }
     }
 
-    void Save()
+    public void Save()
     {
         Debug.Log("Saving...");
         List<CaughtFish> newInventory = new();

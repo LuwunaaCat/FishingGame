@@ -10,7 +10,7 @@ MonoBehaviour:
   m_Enabled: 1
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: 9b4f8dc66b3ddd348830adb89cbac797, type: 3}
-  m_Name: 903_Can
+  m_Name: G03_Can
   m_EditorClassIdentifier: Assembly-CSharp::Fish
   fishName: Can
   catchText: 

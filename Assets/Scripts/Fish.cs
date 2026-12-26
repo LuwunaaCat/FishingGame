@@ -1,4 +1,3 @@
-using NUnit.Framework;
 using UnityEngine;
 
 [CreateAssetMenu(menuName = "Fishing/Fish")]
@@ -45,10 +44,10 @@ public class CaughtFish
     public float sellMult = 1f;
     public int SellPrice()
     {
-        if (id[0] == '9') return 0; // no sell value for trash
+        Fish fish = Species();
+        if (fish.rarity == Fish.Rarity.GARBAGE) return 0; // no sell value for trash
         
         // factor in minigame success when those are implemented
-        Fish fish = Species();
         float sizeRatio = (size - fish.sizeRange.x) / (fish.sizeRange.y - fish.sizeRange.x);
         sizeRatio = Mathf.Lerp(0.5f, 1.5f, sizeRatio);
         return (int)((int)fish.rarity * sizeRatio * 30f * sellMult);

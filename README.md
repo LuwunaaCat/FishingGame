@@ -116,14 +116,15 @@ Adventure specific:
 - Save Data
 - Bait (Boons)
 - Update inventory and shop to show/sell Bait
+- Pause Menu
 # TO-DO:
+- Fix pause menu
 - Treats (Consumables)
 - Flesh out map
 - Biome system
 - Finish all fish names/descriptions/icons
 - Finish all bait items
 - Update compendium w/ buttons that show more details
-- Pause Menu
 - Achievements
 - Permanent Models
 - Customizable skin
