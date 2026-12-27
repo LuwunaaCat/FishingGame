@@ -12,7 +12,7 @@ public class FishingSpot : NetworkBehaviour
     public float mythicalMult = 0f;
 
     float graceSeconds = 10f;
-    [SyncVar(hook = nameof(OnDepletedChanged))] bool _depleted;
+    [SyncVar] bool _depleted;
     [HideInInspector] public int occupants;
     [HideInInspector] public float _removeAt;
     int _fishLeft;
@@ -28,19 +28,16 @@ public class FishingSpot : NetworkBehaviour
     [Server]
     public void DecrementFish()
     {
-        _fishLeft--;
-        if (_depleted && _fishLeft <= 0) Deplete();
+        if (_depleted) return;
+        if (--_fishLeft <= 0) Deplete();
     }
 
+
+    [Server]
     void Deplete()
     {
         _depleted = true;
         _removeAt = Time.time + graceSeconds;
-    }
-
-    void OnDepletedChanged(bool _, bool depleted)
-    {
-        
     }
 
     [Server]

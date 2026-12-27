@@ -156,19 +156,7 @@ MonoBehaviour:
   m_TargetGraphic: {fileID: 2091434094357699406}
   m_OnClick:
     m_PersistentCalls:
-      m_Calls:
-      - m_Target: {fileID: 1924857136177353477}
-        m_TargetAssemblyTypeName: PlayerUI, Assembly-CSharp
-        m_MethodName: OpenInventory
-        m_Mode: 1
-        m_Arguments:
-          m_ObjectArgument: {fileID: 0}
-          m_ObjectArgumentAssemblyTypeName: UnityEngine.Object, UnityEngine
-          m_IntArgument: 0
-          m_FloatArgument: 0
-          m_StringArgument: 
-          m_BoolArgument: 0
-        m_CallState: 2
+      m_Calls: []
 --- !u!1 &148010040622950809
 GameObject:
   m_ObjectHideFlags: 0
@@ -660,6 +648,8 @@ MonoBehaviour:
   disambigUI: {fileID: 3992318312289958633}
   compendiumUI: {fileID: 3025822330374227271}
   inventoryUI: {fileID: 9088675213299126411}
+  compendiumButton: {fileID: 4300943541865933426}
+  inventoryButton: {fileID: 2420863687702158692}
   hotbar:
   - {fileID: 4368528833864895661}
   - {fileID: 7088017407417044821}
@@ -965,7 +955,7 @@ Rigidbody:
   m_ImplicitTensor: 1
   m_UseGravity: 1
   m_IsKinematic: 0
-  m_Interpolate: 0
+  m_Interpolate: 1
   m_Constraints: 112
   m_CollisionDetection: 0
 --- !u!114 &1209709760976414568
@@ -1056,16 +1046,18 @@ MonoBehaviour:
   syncDirection: 0
   syncMode: 0
   syncInterval: 0
-  UI: {fileID: 964794194978576432}
-  playerUI: {fileID: 1924857136177353477}
+  ready: 0
   inventorySize: 9
+  money: 0
   baitStackSize: 99
   maxBaitEquipped: 3
-  cursorLocked: 1
-  money: 0
+  UI: {fileID: 964794194978576432}
+  playerUI: {fileID: 1924857136177353477}
   shopUI: {fileID: 4175780999472367951}
+  inv: {fileID: 2260959304482921387}
   Interact: {fileID: 1781555164194001046, guid: 052faaac586de48259a63d0c4782560b, type: 3}
-  ready: 0
+  cursorLocked: 1
+  ripplePrefab: {fileID: 3007244395190067917, guid: e256c1c730e30d84aa5a0ab1544e9286, type: 3}
 --- !u!1 &1817288074320267679
 GameObject:
   m_ObjectHideFlags: 0
@@ -2899,19 +2891,7 @@ MonoBehaviour:
   m_TargetGraphic: {fileID: 1632872051050069078}
   m_OnClick:
     m_PersistentCalls:
-      m_Calls:
-      - m_Target: {fileID: 1924857136177353477}
-        m_TargetAssemblyTypeName: PlayerUI, Assembly-CSharp
-        m_MethodName: OpenCompendium
-        m_Mode: 1
-        m_Arguments:
-          m_ObjectArgument: {fileID: 0}
-          m_ObjectArgumentAssemblyTypeName: UnityEngine.Object, UnityEngine
-          m_IntArgument: 0
-          m_FloatArgument: 0
-          m_StringArgument: 
-          m_BoolArgument: 0
-        m_CallState: 2
+      m_Calls: []
 --- !u!1 &3730502680242264174
 GameObject:
   m_ObjectHideFlags: 0
@@ -2946,7 +2926,7 @@ RectTransform:
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
   m_AnchorMin: {x: 0.5, y: 0.5}
   m_AnchorMax: {x: 0.5, y: 0.5}
-  m_AnchoredPosition: {x: -325, y: 181}
+  m_AnchoredPosition: {x: -286, y: 163}
   m_SizeDelta: {x: 200, y: 50}
   m_Pivot: {x: 0.5, y: 0.5}
 --- !u!222 &3686331611680157170
@@ -4726,7 +4706,7 @@ MonoBehaviour:
   syncMode: 0
   syncInterval: 0
   cam: {fileID: 1837752120404047328}
-  sensitivity: 20
+  sensitivity: 0.2
   listener: {fileID: 1893213143088792215}
   playerBody: {fileID: 4254779699670160387}
 --- !u!1 &5970218026215190672

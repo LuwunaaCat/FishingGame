@@ -1,3 +1,6 @@
+#pragma warning disable NullReferenceException
+// BEGONE ANNOYING C# WARNINGS THAT DO NOTHING I HATE YOU DIE DIE DIE DIE DIE DIE DIE DIE DIE DIE DIE DIE DIE DIE DIE
+
 using System.Collections.Generic;
 using UnityEditor;
 using UnityEngine;

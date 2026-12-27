@@ -79,9 +79,7 @@ public class FishingRodScript : NetworkBehaviour
     void CmdCast(Vector3 point)
     {
         if (state != State.IDLE) return;
-        // check to see if the bobber is too far from the player, player may be cheating if so
         if ((point - transform.position).sqrMagnitude > MaxLength * MaxLength * 1.5f) return;
-        // Re-check the position to make sure a bobber isn't placed just anywhere
         if (Physics.Raycast(point + Vector3.up, Vector3.down, out RaycastHit hit, 3f, Water)
          && hit.collider.GetComponent<WaterBody>() is WaterBody water)
             Cast(hit, water);
@@ -105,7 +103,7 @@ public class FishingRodScript : NetworkBehaviour
                 {
                     _arriveAt = Time.time + swimTime;
                     Vector3 bobberPos = _bobber.transform.position;
-                    
+
                     _catch = PickRandFish();
                     if (_catch == null || _catch.IsEmpty)
                     {
@@ -114,26 +112,24 @@ public class FishingRodScript : NetworkBehaviour
                         break;
                     }
 
-                    GameObject shadow = Instantiate(shadowPrefab);
-                    NetworkServer.Spawn(shadow);
-                    _shadow = shadow;
-                    if (GetSpawnPoint(bobberPos, out Vector3 startPos))
-                    {
-                        _shadow.GetComponent<ShadowFish>().Initialize(startPos, bobberPos, _arriveAt);
-                        state = State.APPROACHING;
-                    }
-                    else
+                    if (!GetSpawnPoint(bobberPos, out Vector3 startPos))
                     {
                         Debug.LogError("Bad fishing location, please try a different spot!");
                         Retract();
+                        break;
                     }
+                    GameObject shadow = Instantiate(shadowPrefab);
+                    shadow.GetComponent<ShadowFish>().Initialize(startPos, bobberPos, swimTime);
+                    NetworkServer.Spawn(shadow);
+                    _shadow = shadow;
+                    state = State.APPROACHING;
                 }
                 break;
             case State.APPROACHING:
                 if (Time.time >= _arriveAt) 
                 {
                     ConsumeBait();
-                    _water.SpawnRipple(_bobber.transform.position);
+                    _water.SpawnRipple(_bobber.transform.position, _player);
                     _departAt = Time.time + 3f;
                     state = State.NIBBLING;
                 }
@@ -163,10 +159,10 @@ public class FishingRodScript : NetworkBehaviour
         NetworkServer.Spawn(bobber);
         _bobber = bobber;
 
-        _water.SpawnRipple(hit.point);
+        _water.SpawnRipple(hit.point, _player);
 
-        spawnTime = UnityEngine.Random.Range(spawnTimeRange.x, spawnTimeRange.y);
-        swimTime = UnityEngine.Random.Range(swimTimeRange.x, swimTimeRange.y);
+        spawnTime = Random.Range(spawnTimeRange.x, spawnTimeRange.y);
+        swimTime = Random.Range(swimTimeRange.x, swimTimeRange.y);
 
         Collider[] hits = Physics.OverlapSphere(hit.point, 0.1f, fishingSpotLayer);
         // it returns an array, but we really only care about one
@@ -215,7 +211,7 @@ public class FishingRodScript : NetworkBehaviour
             case State.NIBBLING:
                 if (_catch == null || _catch.IsEmpty)
                 {
-                    Debug.LogError($"Fish is null, likely a double click or a server error");
+                    Debug.LogError("Fish is null, likely a double click or a server error");
                     return;
                 }
                 float offset = Mathf.Abs(Time.time - _arriveAt);
@@ -265,6 +261,9 @@ public class FishingRodScript : NetworkBehaviour
         _player.money += (int)catchValue;
 
         if (_spot != null) _spot.DecrementFish();
+
+        _player.RefreshHotbar();
+        _player.RefreshMoney();
     }
 
     bool GetSpawnPoint(Vector3 bobberPos, out Vector3 spawn)
@@ -273,7 +272,7 @@ public class FishingRodScript : NetworkBehaviour
         for (int i = 0; i < 20; i++)
         {
             // pick a random spot between 5-12 meters out
-            Vector2 circle = UnityEngine.Random.insideUnitCircle.normalized * UnityEngine.Random.Range(5f, 12f);
+            Vector2 circle = Random.insideUnitCircle.normalized * Random.Range(5f, 12f);
             spawn = bobberPos + new Vector3(circle.x, 0f, circle.y);
             if (!Physics.Linecast(bobberPos, spawn, terrainLayer, QueryTriggerInteraction.Collide))
                 return true;
@@ -294,7 +293,7 @@ public class FishingRodScript : NetworkBehaviour
             pool = registry.GetFishByTuple(currHabitat, rarity);
         }
         if (pool.Count == 0) return null;
-        return new CaughtFish(pool[UnityEngine.Random.Range(0, pool.Count)], sellValue);
+        return new CaughtFish(pool[Random.Range(0, pool.Count)], sellValue);
     }
 
     private Fish.Rarity RollRarity()
@@ -305,7 +304,7 @@ public class FishingRodScript : NetworkBehaviour
         float e = exclusiveChance * exclusiveMult;
         float m = mythicalChance * mythicalMult;
 
-        float roll = UnityEngine.Random.value * (g + c + r + e + m);
+        float roll = Random.value * (g + c + r + e + m);
 
         if ((roll -= g) < 0f) return Fish.Rarity.GARBAGE;
         if ((roll -= c) < 0f) return Fish.Rarity.COMMON;
@@ -320,7 +319,7 @@ public class FishingRodScript : NetworkBehaviour
         for (int i = 0; i < _player.equippedBaits.Count; i++)
         {
             string id = _player.equippedBaits[i];
-            if (_player.baitInventory[id] <= 0) continue;
+            if (!_player.baitInventory.TryGetValue(id, out int have) || have <= 0) continue;
             Bait bait = BaitRegistry.Instance.GetBaitById(id);
             if (bait == null) continue;
 

@@ -1,77 +1,92 @@
-using UnityEngine;
 using System.Collections.Generic;
 using Mirror;
+using UnityEngine;
+using UnityEngine.Serialization;
 
-public class WaterBody : NetworkBehaviour
+public class WaterBody : MonoBehaviour
 {
-    [SerializeField] GameObject RippleRing;
-    [SerializeField] GameObject FishingSpot;
-    [SerializeField] LayerMask terrain;
+    [FormerlySerializedAs("FishingSpot")] [SerializeField] GameObject fishingSpotPrefab;
+    [SerializeField] LayerMask waterLayer, terrain;
+    [SerializeField] float minSpacing = 1.5f;
     public Fish.Habitat habitat;
     public bool swimmable;
+
     Collider _collider;
-    private int numFishingSpots;
-    private int nextRefresh = 60;
-    private List<GameObject> spots = new();
+    readonly List<FishingSpot> _spots = new();
+    float _nextRefresh;
 
     void Start()
     {
         _collider = GetComponent<Collider>();
-        RefreshFishingSpots();
     }
 
     void Update()
     {
-        if (Time.time >= nextRefresh)
-        {
+        if (NetworkServer.active && Time.time >= _nextRefresh)
             RefreshFishingSpots();
-            nextRefresh += 60;
-        }
     }
 
-    public void SpawnRipple(Vector3 position)
+    public void SpawnRipple(Vector3 position, PlayerManager source) // server only
     {
         position.y = transform.position.y + 0.02f;
-        Instantiate(RippleRing, position, Quaternion.identity);
+        source.RpcRipple(position);
     }
 
     void OnTriggerEnter(Collider other)
     {
-        if (other.CompareTag("Player"))
-            SpawnRipple(other.transform.position);
+        if (!NetworkServer.active || !other.CompareTag("Player")) return;
+        var player = other.GetComponentInParent<PlayerManager>();
+        if (player != null) SpawnRipple(other.transform.position, player);
     }
 
     void RefreshFishingSpots()
     {
-        foreach(GameObject spot in spots)
+        Debug.Log("Refreshing spots...");
+        // backwards, so removing is safe
+        for (int i = _spots.Count - 1; i >= 0; i--)
         {
-            if (spot == null)
+            FishingSpot s = _spots[i];
+            if (s == null)
             {
-                spots.Remove(spot);
+                _spots.RemoveAt(i);
                 continue;
             }
-            if (!spot.GetComponent<FishingSpot>().ShouldRemove()) continue;
-
-            spots.Remove(spot);
-            NetworkServer.Destroy(spot);
-        }
-        float x = _collider.bounds.extents.x;
-        float z = _collider.bounds.extents.z;
-        float area = x * z;
-        numFishingSpots = (int)Random.Range(0, area / 10);
-        if (spots.Count < numFishingSpots)
-        {
-            for (int i = spots.Count; i < numFishingSpots; i++)
+            if (s.ShouldRemove())
             {
-                Vector3 pos = transform.position + new Vector3(Random.Range(-x, x), 0.05f, Random.Range(-z, z));
-                if (!CheckSpot(pos))
-                    spots.Add(Instantiate(FishingSpot, pos, Quaternion.identity));                
+                _spots.RemoveAt(i);
+                NetworkServer.Destroy(s.gameObject);                
             }
         }
+
+        Bounds b = _collider.bounds;
+        int target = Random.Range(1, (int)(b.extents.x * b.extents.z / 10f));
+
+        for (int tries = 0; _spots.Count < target && tries < target * 10; tries++)
+        {
+            Vector3 pos = new Vector3(Random.Range(b.min.x, b.max.x), b.max.y + 0.05f, Random.Range(b.min.z, b.max.z));
+            if (IsValidSpot(pos))
+            {
+                var spot = Instantiate(fishingSpotPrefab, pos, Quaternion.identity).GetComponent<FishingSpot>();
+                NetworkServer.Spawn(spot.gameObject);
+                _spots.Add(spot);  
+            }
+        }
+
+        _nextRefresh = Time.time + 60f;
     }
 
-    bool CheckSpot(Vector3 pos)
+    bool IsValidSpot(Vector3 pos)
     {
-        return Physics.Raycast(pos + Vector3.up * 5, Vector3.down, 5f, terrain);
+        // the first thing hit from high above must be THIS lake: not a hill, not another lake
+        if (!Physics.Raycast(pos + Vector3.up * 50f, Vector3.down, 100f, waterLayer | terrain))
+            return false;
+
+        foreach (var s in _spots)
+            if ((s.transform.position - pos).sqrMagnitude < minSpacing * minSpacing)
+            {
+                Debug.Log($"Overlapping spot at {pos}");
+                return false;
+            }
+        return true;
     }
 }

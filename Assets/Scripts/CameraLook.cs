@@ -17,20 +17,16 @@ public class CameraLook : NetworkBehaviour
         enabled = true;
         listener.enabled = true;
         Cursor.lockState = CursorLockMode.Locked;
-    }
-
-    void Start()
-    {
-        Cursor.lockState = CursorLockMode.Locked;
+        Cursor.visible = false;
     }
 
     void Update()
     {
-        if (!isLocalPlayer || !PlayerManager.Local.cursorLocked) return;
+        if (!isLocalPlayer || !PlayerManager.Local.cursorLocked || Mouse.current == null) return;
 
         Vector2 mouseDelta = Mouse.current.delta.ReadValue();
-        float mouseX = mouseDelta.x * sensitivity * Time.deltaTime;
-        float mouseY = mouseDelta.y * sensitivity * Time.deltaTime;
+        float mouseX = mouseDelta.x * sensitivity;
+        float mouseY = mouseDelta.y * sensitivity;
         xRotation = Mathf.Clamp(xRotation - mouseY, -90f, 90f);
         transform.localRotation = Quaternion.Euler(xRotation, 0, 0);
         playerBody.Rotate(Vector3.up * mouseX);

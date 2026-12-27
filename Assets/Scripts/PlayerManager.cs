@@ -7,26 +7,8 @@ using System;
 public class PlayerManager : NetworkBehaviour
 {
     public static PlayerManager Local;
-    [SerializeField] GameObject UI;
-    [SerializeField] PlayerUI playerUI;
-    private List<GameObject> inRange = new();
-    public readonly SyncList<CaughtFish> fishInventory = new();
-    public readonly SyncDictionary<string, float> fishRecords = new();
-    public readonly SyncHashSet<string> unlockedBait = new();   // what bait the shops can sell
-    public readonly SyncDictionary<string, int> baitInventory = new();  // how much of each bait does the player have
-    public readonly SyncList<string> equippedBaits = new();    // what bait(s) the player currently has equipped
-    public int inventorySize = 9;
-    public int baitStackSize = 99;
-    public int maxBaitEquipped = 3;
-    public bool cursorLocked = true;
-    [SyncVar] public int money;
-    [SerializeField] ShopUI shopUI;
-    [SerializeField] InputActionReference Interact;
-    bool _loaded;
-    [SyncVar] public bool ready;
-    bool _dirty = false;    // if an auto save needs to happen
-    float _nextSave = 60f;
-    SaveData _save;
+
+#region Unity/Mirror Methods
 
     public override void OnStartServer()
     {
@@ -44,7 +26,6 @@ public class PlayerManager : NetworkBehaviour
             CharacterRegistry.Release(_save.guid);
     }
 
-    // void Awake()
     public override void OnStartLocalPlayer()
     {
         Local = this;
@@ -55,10 +36,45 @@ public class PlayerManager : NetworkBehaviour
         RefreshMoney();
     }
 
-    // void OnDestroy()
+    public override void OnStartClient()
+    {
+        base.OnStartClient();
+
+        fishInventory.OnAdd += _ => _uiDirty = true;
+        fishInventory.OnInsert += _ => _uiDirty = true;
+        fishInventory.OnSet += (_, _) => _uiDirty = true;
+        fishInventory.OnRemove += (_, _) => _uiDirty = true;
+        fishInventory.OnClear += () => _uiDirty = true;
+
+        fishRecords.OnAdd += _ => _uiDirty = true;
+        fishRecords.OnSet += (_, _) => _uiDirty = true;
+        fishRecords.OnRemove += (_, _) => _uiDirty = true;
+        fishRecords.OnClear += () => _uiDirty = true;
+
+        baitInventory.OnAdd += _ => _uiDirty = true;
+        baitInventory.OnSet += (_, _) => _uiDirty = true;
+        baitInventory.OnRemove += (_, _) => _uiDirty = true;
+        baitInventory.OnClear += () => _uiDirty = true;
+
+        equippedBaits.OnAdd += _ => _uiDirty = true;
+        equippedBaits.OnInsert += _ => _uiDirty = true;
+        equippedBaits.OnSet += (_, _) => _uiDirty = true;
+        equippedBaits.OnRemove += (_, _) => _uiDirty = true;
+        equippedBaits.OnClear += () => _uiDirty = true;
+
+        unlockedBait.OnAdd += _ => _uiDirty = true;
+        unlockedBait.OnRemove += _ => _uiDirty = true;
+        unlockedBait.OnClear += () => _uiDirty = true;
+    }
+
     public override void OnStopClient()
     {
         if (Local == this) Local = null;
+    }
+
+    void Start()
+    {
+        if (!isLocalPlayer) UI.SetActive(false);
     }
 
     void Update()
@@ -81,9 +97,38 @@ public class PlayerManager : NetworkBehaviour
         if (Time.time >= _nextSave && _dirty && ready)
         {
             Save();
-            _nextSave += 60f;
+            _nextSave = Time.time + 60f;
+        }
+        
+        if (_uiDirty)
+        {
+            RefreshHotbar();
+            RefreshMoney();
+            inv.UpdateBaitInv();
+            inv.UpdateTreatInv();
+            _uiDirty = false;
         }
     }
+
+    void OnTriggerEnter(Collider other)
+    {
+        if (!inRange.Contains(other.gameObject))
+            inRange.Add(other.gameObject);
+    }
+
+    void OnTriggerExit(Collider other)
+    {
+        if (inRange.Contains(other.gameObject))
+            inRange.Remove(other.gameObject);
+    }
+
+#endregion
+#region Saves
+    bool _loaded;
+    [SyncVar] public bool ready;
+    bool _dirty = false;    // if an auto save needs to happen
+    float _nextSave = 60f;
+    SaveData _save;
 
     [Command]
     void CmdLoadCharacter(string json)
@@ -101,13 +146,13 @@ public class PlayerManager : NetworkBehaviour
             connectionToClient.Disconnect();
             return;
         }
-        _save = data;
         if (!CharacterRegistry.TryClaim(data.guid))
         {
             Debug.LogError($"Character is already loaded in this world! GUID: {data.guid}");
             connectionToClient.Disconnect();
             return;
         }
+        _save = data;
         Apply(data);
         ready = true;
     }
@@ -188,6 +233,11 @@ public class PlayerManager : NetworkBehaviour
         }
     }
 
+#endregion
+#region Inventory
+    public readonly SyncList<CaughtFish> fishInventory = new();
+    public readonly SyncDictionary<string, float> fishRecords = new();
+    public int inventorySize = 9;
 
     [Server]
     public bool RecordCatch(CaughtFish fish)
@@ -195,7 +245,6 @@ public class PlayerManager : NetworkBehaviour
         if (fish.IsEmpty) return false;
         if (fishRecords.TryAdd(fish.id, fish.size))
         {
-            _dirty = true;
             return true;
         }
         else
@@ -216,7 +265,6 @@ public class PlayerManager : NetworkBehaviour
         if (fishInventory[index].IsEmpty)
         {
             fishInventory[index] = obj;
-            RefreshHotbar();
             return true;
         } else return false;
     }
@@ -229,7 +277,6 @@ public class PlayerManager : NetworkBehaviour
         if (index >= inventorySize || index == -1) return false;
 
         fishInventory[index] = obj;
-        RefreshHotbar();
         return true;
     }
 
@@ -238,7 +285,6 @@ public class PlayerManager : NetworkBehaviour
     {
         if (index < 0 || index >= inventorySize) return;
         fishInventory[index] = new CaughtFish();
-        RefreshHotbar();
     }
 
     public int NextOpenInventorySpace()
@@ -250,6 +296,11 @@ public class PlayerManager : NetworkBehaviour
         return -1;
     }
 
+#endregion
+#region Shops (Selling Fish)
+    [SyncVar] public int money;
+    private List<GameObject> inRange = new();
+
     [Command]
     void CmdSell(int index, string expectedID)
     {
@@ -260,8 +311,6 @@ public class PlayerManager : NetworkBehaviour
         if (caught.id != expectedID) return;
         money += caught.SellPrice();
         fishInventory[index] = new CaughtFish();
-        RefreshHotbar();
-        RefreshMoney();
     }
 
     [Command]
@@ -275,8 +324,6 @@ public class PlayerManager : NetworkBehaviour
             money += caught.SellPrice();
             fishInventory[i] = new CaughtFish();
         }
-        RefreshHotbar();
-        RefreshMoney();
     }
 
     public void RequestSell(int index) => CmdSell(index, fishInventory[index].id);
@@ -292,15 +339,21 @@ public class PlayerManager : NetworkBehaviour
         return false;
     }
 
+#endregion
+#region Bait
+    public readonly SyncHashSet<string> unlockedBait = new();   // what bait the shops can sell
+    public readonly SyncDictionary<string, int> baitInventory = new();  // how much of each bait does the player have
+    public readonly SyncList<string> equippedBaits = new();    // what bait(s) the player currently has equipped
+    public int baitStackSize = 99;
+    public int maxBaitEquipped = 3;
+
     [Server]
     public void GrantBait(string id, int amount)
     {
         if (amount < 1 || BaitRegistry.Instance.GetBaitById(id) == null) return;
         unlockedBait.Add(id);
-        if (baitInventory.TryGetValue(id, out int have))
-        {
-            baitInventory[id] = Mathf.Min(have + amount, baitStackSize);
-        }
+        baitInventory.TryGetValue(id, out int have);
+        baitInventory[id] = Mathf.Min(have + amount, baitStackSize);
     }
 
     [Command]
@@ -316,6 +369,7 @@ public class PlayerManager : NetworkBehaviour
         int cost = amount * bait.price;
         if (money < cost) return;
         money -= cost;
+        baitInventory[id] = have + amount;
     }
 
     [Command]
@@ -325,8 +379,6 @@ public class PlayerManager : NetworkBehaviour
         if (equippedBaits.Contains(id)) return; // can't equip the same bait twice
         if (!unlockedBait.Contains(id) || equippedBaits.Count >= maxBaitEquipped) return;
         equippedBaits.Add(id);
-
-        GetComponentInChildren<InventoryUI>().UpdateBaitInv();
     }
 
     [Command]
@@ -334,8 +386,6 @@ public class PlayerManager : NetworkBehaviour
     {
         if (!equippedBaits.Contains(id)) return;   // no such bait is equipped
         equippedBaits.Remove(id);
-
-        GetComponentInChildren<InventoryUI>().UpdateBaitInv();
     }
 
     [Server]
@@ -354,32 +404,35 @@ public class PlayerManager : NetworkBehaviour
         }
     }
 
-    void RefreshHotbar()
+#endregion
+#region UI
+    [SerializeField] GameObject UI;
+    [SerializeField] PlayerUI playerUI;
+    [SerializeField] ShopUI shopUI;
+    [SerializeField] InventoryUI inv;
+    [SerializeField] InputActionReference Interact;
+    public bool cursorLocked = true;
+    bool _uiDirty;
+
+    public void RefreshHotbar()
     {
-        for (int i = 0; i < playerUI.hotbar.Length; i++)
+        for (int i = 0; i < Mathf.Min(playerUI.hotbar.Length, fishInventory.Count); i++)
         {
             if (this.fishInventory[i].Species() == null)
                 playerUI.hotbar[i].sprite = null;
             else playerUI.hotbar[i].sprite = this.fishInventory[i].Species().icon;
         }
-        _dirty = true;
     }
 
-    void RefreshMoney()
+    public void RefreshMoney()
     {
         playerUI.money.text = $"Money: {this.money}";
-        _dirty = true;
     }
+#endregion
+#region Misc
+    [SerializeField] GameObject ripplePrefab;
 
-    void OnTriggerEnter(Collider other)
-    {
-        if (!inRange.Contains(other.gameObject))
-            inRange.Add(other.gameObject);
-    }
-
-    void OnTriggerExit(Collider other)
-    {
-        if (inRange.Contains(other.gameObject))
-            inRange.Remove(other.gameObject);
-    }
+    [ClientRpc]
+    public void RpcRipple(Vector3 position) => Instantiate(ripplePrefab, position, Quaternion.identity);
+#endregion
 }

@@ -1,21 +1,23 @@
 using UnityEngine;
+using Mirror;
 
-public class ShadowFish : MonoBehaviour
+public class ShadowFish : NetworkBehaviour
 {
-    Vector3 _startPos;
-    Vector3 _endPos;
-    float _startTime;
-    float _arriveAt;
+    [SyncVar] Vector3 _startPos;
+    [SyncVar] Vector3 _endPos;
+    [SyncVar] float _startTime;
+    [SyncVar] float _arriveTime;
 
-    public void Initialize(Vector3 startPos, Vector3 endPos, float arriveAt)
+    [Server]
+    public void Initialize(Vector3 startPos, Vector3 endPos, float swimDuration)
     {
         // keep the movement flat on the water surface
         startPos.y = endPos.y;
 
         _startPos = startPos;
         _endPos = endPos;
-        _startTime = Time.time;
-        _arriveAt = arriveAt;
+        _startTime = (float)NetworkTime.time;
+        _arriveTime = _startTime + swimDuration;
 
         transform.position = startPos;
 
@@ -28,7 +30,8 @@ public class ShadowFish : MonoBehaviour
 
     void Update()
     {
-        float t = Mathf.InverseLerp(_startTime, _arriveAt, Time.time); // clamped 0 to 1
+        if (_arriveTime <= _startTime) return;
+        float t = Mathf.InverseLerp(_startTime, _arriveTime, (float)NetworkTime.time);
         transform.position = Vector3.Lerp(_startPos, _endPos, t);
     }
 }
