@@ -1,7 +1,7 @@
 using Mirror;
 using UnityEngine;
 
-[CreateAssetMenu(fileName = "Treat", menuName = "Fishing/Treat")]
+[CreateAssetMenu(fileName = "T00_Treat", menuName = "Fishing/Treat")]
 public class Treat : Consumable
 {
     public override string TooltipBody => description + duration;
@@ -11,7 +11,8 @@ public class Treat : Consumable
     void OnValidate() 
     {
         id = name.Substring(0, 3);
-        accent = Color.chartreuse;
+        primaryAccent = Color.chartreuse;
+        equippedAccent = Color.forestGreen;
     }
 }
 

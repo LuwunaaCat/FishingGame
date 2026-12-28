@@ -20,7 +20,8 @@ public abstract class Consumable : ScriptableObject
     [TextArea(2, 5)] public string description;
     public Sprite icon;
     public int price;
-    public Color accent;
+    public Color primaryAccent;
+    public Color equippedAccent;
     public bool IsEmpty => id == "000";
     public virtual string TooltipBody => description;
 }

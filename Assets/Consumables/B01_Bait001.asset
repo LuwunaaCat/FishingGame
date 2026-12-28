@@ -10,15 +10,17 @@ MonoBehaviour:
   m_Enabled: 1
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: 62e8f77729ebdd24c87df38b0e51e810, type: 3}
-  m_Name: 005_TrashCollector
+  m_Name: B01_Bait001
   m_EditorClassIdentifier: Assembly-CSharp::Bait
-  id: 005
-  displayName: Trash Collector
-  description: Never catch trash
-  icon: {fileID: 0}
+  id: B01
+  displayName: Bait001
+  description: Faster spawn time
+  icon: {fileID: 21300000, guid: e22402be6fc3f3a4fade9d3c6510a3cb, type: 3}
   price: 0
+  primaryAccent: {r: 0.4980392, g: 1, b: 0.8313726, a: 1}
+  equippedAccent: {r: 0.2745098, g: 0.509804, b: 0.7058824, a: 1}
   modifiers:
-  - stat: 2
+  - stat: 0
     modifier: 0
-    amount: 0
+    amount: 0.7
   effects: []

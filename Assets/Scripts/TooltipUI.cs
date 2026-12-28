@@ -6,7 +6,7 @@ using TMPro;
 public class TooltipUI : MonoBehaviour
 {
     [SerializeField] RectTransform panel;
-    [SerializeField] TMP_Text titleText, description;
+    [SerializeField] TMP_Text titleText, description, price;
     Vector2 offset = new Vector2(16f, -16f);
 
     void Awake() => panel.gameObject.SetActive(false);
@@ -15,10 +15,29 @@ public class TooltipUI : MonoBehaviour
     {
         if (panel.gameObject.activeSelf) Follow();
     }
-    public void Show(string name, string description)
+
+    public void Show(string id)
     {
-        titleText.text = name;
-        this.description.text = description;
+        if (id[0] == 'T')
+        {
+            Treat item = ConsumableRegistry.Instance.GetTreatByID(id);
+            titleText.text = item.displayName;
+            price.text = $"${item.price:F2}";
+            description.text = item.TooltipBody;
+        }
+        else if (id[0] == 'B')
+        {
+            Bait item = ConsumableRegistry.Instance.GetBaitByID(id);
+            titleText.text = item.displayName;
+            price.text = $"${item.price:F2}";
+            description.text = item.TooltipBody;
+            
+        }
+        else
+        {
+            Debug.Log($"Unkonwn consumable! {id}");
+            return;
+        }
         panel.gameObject.SetActive(true);
         LayoutRebuilder.ForceRebuildLayoutImmediate(panel); // resizes to textbox size
     }

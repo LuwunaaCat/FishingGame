@@ -5,6 +5,7 @@ using UnityEngine.UI;
 
 public class ShopUI : MonoBehaviour
 {
+    PlayerManager _player;
     public enum Shop { DISAMBIG, BUY, SELL }
     Shop space = Shop.DISAMBIG;
     [SerializeField] InputActionReference close;
@@ -21,12 +22,8 @@ public class ShopUI : MonoBehaviour
 
     [Header("Buy Shop")]
     [SerializeField] GameObject buyShop;
-    [SerializeField] TMP_Text buyText;
-    [SerializeField] Button buyConfirm;
-    [SerializeField] Transform entryContainer;
-    [SerializeField] GameObject baitPrefab;
-    [SerializeField] GameObject treatPrefab;
-    string id = "000";
+    [SerializeField] Transform baitContainer, treatContainer, checkout;
+    [SerializeField] GameObject consumablePrefab;
 
     [Header("Inventory Buttons")]
     [SerializeField] Button[] slotButtons = new Button[9];
@@ -34,6 +31,7 @@ public class ShopUI : MonoBehaviour
 
     void Start()
     {
+        _player = GetComponentInParent<PlayerManager>();
         for (int i = 0; i < slotButtons.Length; i++)
         {
             int index = i;
@@ -53,6 +51,61 @@ public class ShopUI : MonoBehaviour
             Close();
     }
 
+#region Shop Management
+
+    public void Open(Shop space = Shop.DISAMBIG)
+    {
+        this.space = space;
+        Cursor.lockState = CursorLockMode.None;
+        Cursor.visible = true;
+        PlayerManager.Local.cursorLocked = false;
+        disambig.SetActive(this.space == Shop.DISAMBIG);
+        buyShop.SetActive(this.space == Shop.BUY);
+        sellShop.SetActive(this.space == Shop.SELL);
+
+        if (space == Shop.BUY)
+        {
+            ResetBuy();
+
+            foreach(var v in PlayerManager.Local.unlockedBait)
+            {
+                GameObject g = Instantiate(consumablePrefab, baitContainer);
+                g.GetComponent<ConsumablePrefab>().Initiailize(v, ConsumablePrefab.Space.STORE, ConsumablePrefab.Type.BAIT);
+            }
+            foreach(var v in PlayerManager.Local.unlockedTreats)
+            {
+                GameObject g = Instantiate(consumablePrefab, treatContainer);
+                g.GetComponent<ConsumablePrefab>().Initiailize(v, ConsumablePrefab.Space.STORE, ConsumablePrefab.Type.TREAT);
+            }
+        }
+    }
+
+    public void Close()
+    {
+        _index = -1;
+        Cursor.lockState = CursorLockMode.Locked;
+        Cursor.visible = false;
+        PlayerManager.Local.cursorLocked = true;
+        disambig.SetActive(false);
+        sellShop.SetActive(false);
+        buyShop.SetActive(false);
+    }
+
+    void ResetBuy()
+    {
+        foreach (Transform t in baitContainer)
+            Destroy(t.gameObject);
+        
+        foreach (Transform t in treatContainer)
+            Destroy(t.gameObject);
+
+        foreach (Transform t in checkout)
+            Destroy(t.gameObject);
+    }
+
+#endregion
+#region Selling Fish
+
     void OnSlotClicked(int index)
     {
         if (!sellShop.activeSelf) return;
@@ -62,9 +115,9 @@ public class ShopUI : MonoBehaviour
             img.sprite = null;
             return;
         }
-        if (index >= PlayerManager.Local.fishInventory.Count) return;
+        if (index >= _player.fishInventory.Count) return;
 
-        CaughtFish caught = PlayerManager.Local.fishInventory[index];
+        CaughtFish caught = _player.fishInventory[index];
         if (caught.IsEmpty || caught.Species() == null)
         {
             sellText.text = "Empty Slot!";
@@ -80,7 +133,7 @@ public class ShopUI : MonoBehaviour
     public void ConfirmSell()
     {
         if (_index < 0) return;
-        PlayerManager.Local.RequestSell(_index);
+        _player.RequestSell(_index);
         OnSlotClicked(-1);
     }
 
@@ -89,54 +142,52 @@ public class ShopUI : MonoBehaviour
         sellText.text = $"Selling {name}\nValue: ${value}\nSize: {size:F2} in\nRating: {rating}";
     }
 
-    public void Open(Shop space = Shop.DISAMBIG)
-    {
-        this.space = space;
-        Cursor.lockState = CursorLockMode.None;
-        Cursor.visible = true;
-        PlayerManager.Local.cursorLocked = false;
-        disambig.SetActive(this.space == Shop.DISAMBIG);
-        buyShop.SetActive(this.space == Shop.BUY);
-        sellShop.SetActive(this.space == Shop.SELL);
+#endregion
+#region Buying Consumables
 
-        if (space == Shop.BUY)
-        {
-            foreach (Transform t in entryContainer)
-                Destroy(t.gameObject);
-            
-            foreach(var v in PlayerManager.Local.unlockedBait)
-            {
-                GameObject g = Instantiate(baitPrefab, entryContainer);
-                g.GetComponent<BaitPrefab>().Initiailize(v, BaitPrefab.Space.STORE);
-            }
-            foreach(var v in PlayerManager.Local.unlockedTreats)
-            {
-                GameObject g = Instantiate(treatPrefab, entryContainer);
-                g.GetComponent<TreatPrefab>().Initiailize(v, TreatPrefab.Space.STORE);
-            }
-        }
-    }
-    public void Close()
+    public void AddToCart(string id)
     {
-        _index = -1;
-        id = "000";
-        Cursor.lockState = CursorLockMode.Locked;
-        Cursor.visible = false;
-        PlayerManager.Local.cursorLocked = true;
-        disambig.SetActive(false);
-        sellShop.SetActive(false);
-        buyShop.SetActive(false);
+        ConsumablePrefab.Type type;
+        if (id[0] == 'T')
+        {
+            type = ConsumablePrefab.Type.TREAT;
+        }
+        else if (id[0] == 'B')
+        {
+            type = ConsumablePrefab.Type.BAIT;
+        }
+        else
+        {
+            Debug.LogError($"Unknown consumable type! {id}");
+            return;
+        }
+        GameObject g = Instantiate(consumablePrefab, checkout);
+        g.GetComponent<ConsumablePrefab>().Initiailize(id, ConsumablePrefab.Space.CHECKOUT, type);
     }
 
     public void ConfirmPurchase()
     {
-        if (id == "000")
+        foreach (Transform t in checkout)
         {
-            Debug.Log("Select something to buy first!");
-            return;
+            string id = t.GetComponent<ConsumablePrefab>().item.id;
+            if (id[0] == 'T')
+            {
+                _player.CmdBuyTreat(id, 1);
+            }
+            else if (id[0] == 'B')
+            {
+                _player.CmdBuyBait(id, 1);
+            }
+            else
+            {
+                Debug.LogError($"Unknown bait type! {id}");
+                continue;
+            }
+            Debug.Log($"Bought 1 {id}");
         }
-        // 1 for now, i'll add quantity later
-        PlayerManager.Local.CmdBuyBait(id, 1);
-        Debug.Log($"Bought 1 {id}");
+
+        foreach (Transform t in checkout)
+            Destroy(t.gameObject);
     }
+#endregion
 }

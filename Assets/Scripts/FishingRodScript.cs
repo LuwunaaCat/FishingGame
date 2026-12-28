@@ -320,7 +320,7 @@ public class FishingRodScript : NetworkBehaviour
         {
             string id = _player.equippedBaits[i];
             if (!_player.baitInventory.TryGetValue(id, out int have) || have <= 0) continue;
-            Bait bait = BaitRegistry.Instance.GetBaitById(id);
+            Bait bait = ConsumableRegistry.Instance.GetBaitByID(id);
             if (bait == null) continue;
 
             _usedBaitIDs.Add(id);

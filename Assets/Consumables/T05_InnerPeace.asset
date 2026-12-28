@@ -10,14 +10,15 @@ MonoBehaviour:
   m_Enabled: 1
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: d83da8bbc751b4444a835e7d15f2a2ec, type: 3}
-  m_Name: 005_InnerPeace
+  m_Name: T05_InnerPeace
   m_EditorClassIdentifier: Assembly-CSharp::Treat
-  id: 005
+  id: T05
   displayName: Inner Peace
   description: Longer pull window
-  icon: {fileID: 0}
+  icon: {fileID: 21300000, guid: 2de8ee5f74fa452418b73c291fe074c5, type: 3}
   price: 0
-  accent: {r: 0.4980392, g: 1, b: 0, a: 1}
+  primaryAccent: {r: 0.4980392, g: 1, b: 0, a: 1}
+  equippedAccent: {r: 0.1333333, g: 0.5450981, b: 0.1333333, a: 1}
   duration: 0
   modifiers: []
   effects: []

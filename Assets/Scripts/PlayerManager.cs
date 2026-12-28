@@ -180,32 +180,32 @@ public class PlayerManager : NetworkBehaviour
 
         foreach (string s in data.unlockedBait)
         {
-            if (BaitRegistry.Instance.GetBaitById(s) != null)
+            if (ConsumableRegistry.Instance.GetBaitByID(s) != null)
                 unlockedBait.Add(s);
         }
 
         foreach (var v in data.baitInventory)
         {
-            if (BaitRegistry.Instance.GetBaitById(v.id) != null)
+            if (ConsumableRegistry.Instance.GetBaitByID(v.id) != null)
                 baitInventory[v.id] = Mathf.Min(baitStackSize, v.amount);
         }
 
         for (int i = 0; i < data.equippedBaits.Count && i < maxBaitEquipped; i++)
         {
             string s = data.equippedBaits[i];
-            if (BaitRegistry.Instance.GetBaitById(s) != null && unlockedBait.Contains(s))
+            if (ConsumableRegistry.Instance.GetBaitByID(s) != null && unlockedBait.Contains(s))
                 equippedBaits.Add(s);
         }
 
         foreach (string t in data.unlockedTreats)
         {
-            if (TreatRegistry.Instance.GetTreatById(t) != null)
+            if (ConsumableRegistry.Instance.GetTreatByID(t) != null)
                 unlockedTreats.Add(t);
         }
 
         foreach (var t in data.treatInventory)
         {
-            if (TreatRegistry.Instance.GetTreatById(t.id) != null)
+            if (ConsumableRegistry.Instance.GetTreatByID(t.id) != null)
                 treatInventory[t.id] = Mathf.Min(t.amount, treatStackSize); 
         }
 
@@ -380,7 +380,7 @@ public class PlayerManager : NetworkBehaviour
     [Server]
     public void GrantBait(string id, int amount)
     {
-        if (amount < 1 || BaitRegistry.Instance.GetBaitById(id) == null) return;
+        if (amount < 1 || ConsumableRegistry.Instance.GetBaitByID(id) == null) return;
         unlockedBait.Add(id);
         baitInventory.TryGetValue(id, out int have);
         baitInventory[id] = Mathf.Min(have + amount, baitStackSize);
@@ -390,7 +390,7 @@ public class PlayerManager : NetworkBehaviour
     public void CmdBuyBait(string id, int amount)
     {
         if (!NearShop()) return;
-        Bait bait = BaitRegistry.Instance.GetBaitById(id);
+        Bait bait = ConsumableRegistry.Instance.GetBaitByID(id);
         if (bait == null || !unlockedBait.Contains(id)) return;
 
         baitInventory.TryGetValue(id, out int have);
@@ -445,7 +445,7 @@ public class PlayerManager : NetworkBehaviour
     [Server]
     public void GrantTreat(string id, int amount)
     {
-        if (amount < 1 || TreatRegistry.Instance.GetTreatById(id) == null) return;
+        if (amount < 1 || ConsumableRegistry.Instance.GetTreatByID(id) == null) return;
         if (!unlockedTreats.Contains(id)) unlockedTreats.Add(id);
         treatInventory.TryGetValue(id, out int have);
         amount = Mathf.Min(have + amount, treatStackSize);
@@ -457,7 +457,7 @@ public class PlayerManager : NetworkBehaviour
     public void CmdBuyTreat(string id, int amount)
     {
         if (!unlockedTreats.Contains(id)) return;
-        Treat treat = TreatRegistry.Instance.GetTreatById(id);
+        Treat treat = ConsumableRegistry.Instance.GetTreatByID(id);
         if (treat == null || amount < 1) return;
         if (!NearShop()) return;
 
@@ -479,7 +479,7 @@ public class PlayerManager : NetworkBehaviour
         // treats can overwrite active effects but will not give the treat back
         if (!treatInventory.TryGetValue(id, out int have) || have <= 0) return;
 
-        Treat treat = TreatRegistry.Instance.GetTreatById(id);
+        Treat treat = ConsumableRegistry.Instance.GetTreatByID(id);
         if (treat == null) return;
 
         TreatContext tc = new() { player = this, pos = transform.position};

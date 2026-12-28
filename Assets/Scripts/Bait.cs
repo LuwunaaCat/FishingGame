@@ -1,6 +1,6 @@
 using UnityEngine;
 
-[CreateAssetMenu(fileName = "Bait", menuName = "Fishing/Bait")]
+[CreateAssetMenu(fileName = "B00_Bait", menuName = "Fishing/Bait")]
 public class Bait : Consumable
 {
     public override string TooltipBody => description + "\n\n" + StatSummary();
@@ -18,7 +18,8 @@ public class Bait : Consumable
     void OnValidate() 
     {
         id = name.Substring(0, 3);
-        accent = Color.aquamarine;
+        primaryAccent = Color.aquamarine;
+        equippedAccent = Color.steelBlue;
     }
 }
 
