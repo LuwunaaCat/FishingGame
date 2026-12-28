@@ -86,7 +86,8 @@ public class MainMenu : MonoBehaviour
     {
         string charName = string.IsNullOrWhiteSpace(nameInput.text) ? "Angler" : nameInput.text.Trim();
         var save = new SaveData(System.Guid.NewGuid().ToString(), charName, 0, new List<CaughtFish>(),
-            new List<RecordEntry>(), new List<string>(), new List<BaitEntry>(), new List<string>());
+            new List<RecordEntry>(), new List<string>(), new List<ConsumableEntry>(), new List<string>(),
+            new List<string>(), new List<ConsumableEntry>(), new EquippedTreat());
         SaveSystem.Save(save);
         StartGame(save);
     }

@@ -25,6 +25,7 @@ public class ShopUI : MonoBehaviour
     [SerializeField] Button buyConfirm;
     [SerializeField] Transform entryContainer;
     [SerializeField] GameObject baitPrefab;
+    [SerializeField] GameObject treatPrefab;
     string id = "000";
 
     [Header("Inventory Buttons")]
@@ -107,18 +108,14 @@ public class ShopUI : MonoBehaviour
             {
                 GameObject g = Instantiate(baitPrefab, entryContainer);
                 g.GetComponent<BaitPrefab>().Initiailize(v, BaitPrefab.Space.STORE);
-                g.GetComponent<Button>().onClick.AddListener(() => UpdateBuyText(g));
+            }
+            foreach(var v in PlayerManager.Local.unlockedTreats)
+            {
+                GameObject g = Instantiate(treatPrefab, entryContainer);
+                g.GetComponent<TreatPrefab>().Initiailize(v, TreatPrefab.Space.STORE);
             }
         }
     }
-
-    void UpdateBuyText(GameObject g)
-    {
-        Bait bait = g.GetComponent<BaitPrefab>().bait;
-        id = bait.id;
-        buyText.text = $"Buying {bait.displayName}\nCost: {bait.price}\nDescription:\n{bait.description}";
-    }
-
     public void Close()
     {
         _index = -1;
@@ -135,7 +132,7 @@ public class ShopUI : MonoBehaviour
     {
         if (id == "000")
         {
-            Debug.Log("Select a bait to buy first!");
+            Debug.Log("Select something to buy first!");
             return;
         }
         // 1 for now, i'll add quantity later

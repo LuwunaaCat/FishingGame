@@ -328,28 +328,28 @@ public class FishingRodScript : NetworkBehaviour
             {
                 switch (m.stat)
                 {
-                    case BoonStat.SPAWN_TIME:
+                    case PlayerStat.SPAWN_TIME:
                         spawnTime = Mod(spawnTime, m);
                         break;
-                    case BoonStat.SWIM_TIME:
+                    case PlayerStat.SWIM_TIME:
                         swimTime = Mod(swimTime, m);
                         break;
-                    case BoonStat.GARBAGE_WEIGHT:
+                    case PlayerStat.GARBAGE_WEIGHT:
                         garbageMult = Mod(garbageMult, m);
                         break;
-                    case BoonStat.RARE_WEIGHT:
+                    case PlayerStat.RARE_WEIGHT:
                         rareMult = Mod(rareMult, m);
                         break;
-                    case BoonStat.EXCLUSIVE_WEIGHT:
+                    case PlayerStat.EXCLUSIVE_WEIGHT:
                         exclusiveMult = Mod(exclusiveMult, m);
                         break;
-                    case BoonStat.MYTHICAL_WEIGHT:
+                    case PlayerStat.MYTHICAL_WEIGHT:
                         mythicalMult = Mod(mythicalMult, m);
                         break;
-                    case BoonStat.SELL_VALUE:
+                    case PlayerStat.SELL_VALUE:
                         sellValue = Mod(sellValue, m);
                         break;
-                    case BoonStat.CATCH_MONEY:
+                    case PlayerStat.CATCH_MONEY:
                         catchValue = Mod(catchValue, m);
                         break;
                     default:

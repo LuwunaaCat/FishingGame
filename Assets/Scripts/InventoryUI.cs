@@ -2,9 +2,9 @@ using UnityEngine;
 
 public class InventoryUI : MonoBehaviour
 {
-    [SerializeField] GameObject baitPrefab, invPanel;
+    [SerializeField] GameObject baitPrefab, invPanel, treatPrefab;
     [SerializeField] Transform baitEntryContainer;
-    [SerializeField] Transform treadEntryContainer;
+    [SerializeField] Transform treatEntryContainer;
     bool isOpen = false;
     void Start()
     {
@@ -46,21 +46,31 @@ public class InventoryUI : MonoBehaviour
 
         foreach(var pair in baitInv)
         {
-            if (equipped.Contains(pair.Key)) continue;
-
+            BaitPrefab.Space space = equipped.Contains(pair.Key) ? BaitPrefab.Space.EQUIPPED : BaitPrefab.Space.INVENTORY;
             GameObject g = Instantiate(baitPrefab, baitEntryContainer);
-            g.GetComponent<BaitPrefab>().Initiailize(pair.Key, BaitPrefab.Space.INVENTORY);
-        }
-
-        foreach(var bait in equipped)
-        {
-            GameObject g = Instantiate(baitPrefab, baitEntryContainer);
-            g.GetComponent<BaitPrefab>().Initiailize(bait, BaitPrefab.Space.EQUIPPED);
+            g.GetComponent<BaitPrefab>().Initiailize(pair.Key, space);
         }
     }
 
     public void UpdateTreatInv()
     {
-        // to be implemented
+        foreach (Transform t in treatEntryContainer)
+            Destroy(t.gameObject);
+        
+        var treatInv = PlayerManager.Local.treatInventory;
+        var equipped = PlayerManager.Local.equippedTreat;
+
+        if (!string.IsNullOrEmpty(equipped.id.Trim()))
+        {
+            GameObject g = Instantiate(treatPrefab, treatEntryContainer);
+            g.GetComponent<TreatPrefab>().Initiailize(equipped.id, TreatPrefab.Space.EQUIPPED);            
+        }
+        
+        foreach (var pair in treatInv)
+        {
+            if (pair.Key == equipped.id) continue;
+            GameObject g1 = Instantiate(treatPrefab, treatEntryContainer);
+            g1.GetComponent<TreatPrefab>().Initiailize(pair.Key, TreatPrefab.Space.INVENTORY);
+        }
     }
 }

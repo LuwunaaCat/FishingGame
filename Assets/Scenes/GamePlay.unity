@@ -401,6 +401,58 @@ MonoBehaviour:
   m_ShadowLayerMask: 1
   m_RenderingLayers: 1
   m_ShadowRenderingLayers: 1
+--- !u!1 &550317560
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 550317562}
+  - component: {fileID: 550317561}
+  m_Layer: 0
+  m_Name: TreatRegistry
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!114 &550317561
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 550317560}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 9cb5eeacd4dbb39409601e603fa74db0, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::TreatRegistry
+  allTreats:
+  - {fileID: 11400000, guid: fe5baf972abb8534d8075ab250b1212d, type: 2}
+  - {fileID: 11400000, guid: ce2b7fd588e3ee84b86e6b429752617c, type: 2}
+  - {fileID: 11400000, guid: 780080b85125c02438acb2f8fd63f5df, type: 2}
+  - {fileID: 11400000, guid: 97b0c2a6b31c1824a83b5ec03e77e694, type: 2}
+  - {fileID: 11400000, guid: a89856a0cc633da4198c35bbc6fd014a, type: 2}
+  - {fileID: 11400000, guid: f70ee98421f71f44d84f7600eb373f7c, type: 2}
+  - {fileID: 11400000, guid: 81b20ca6ce91aff4d902d980011e1510, type: 2}
+--- !u!4 &550317562
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 550317560}
+  serializedVersion: 2
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: 52.08324, y: 1.00713, z: 98.49564}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 0}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!1 &832575517
 GameObject:
   m_ObjectHideFlags: 0
@@ -906,6 +958,10 @@ PrefabInstance:
       propertyPath: m_LocalEulerAnglesHint.z
       value: 0
       objectReference: {fileID: 0}
+    - target: {fileID: 7811541651106992104, guid: c3778881562eacf44bb4ad9e9ec3a8f1, type: 3}
+      propertyPath: m_Shadows.m_Type
+      value: 0
+      objectReference: {fileID: 0}
     m_RemovedComponents: []
     m_RemovedGameObjects: []
     m_AddedGameObjects: []
@@ -920,8 +976,9 @@ SceneRoots:
   - {fileID: 1873625889}
   - {fileID: 1098338980}
   - {fileID: 1613936103}
-  - {fileID: 248547600}
   - {fileID: 913915173}
   - {fileID: 2734881619567025066}
   - {fileID: 288547384}
   - {fileID: 1382534427}
+  - {fileID: 248547600}
+  - {fileID: 550317562}

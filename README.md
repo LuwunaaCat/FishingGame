@@ -51,9 +51,13 @@ Adventure specific:
 - Double sell value, but bag space is reduced
 
 # Ideas for treats (consumables):
-- Longer fishing line
+- [1/2] Longer fishing line
 - Creates a gold fishing spot nearby
 - Changes the weather to rainy
+- Refills nearby fishing spots
+- Larger pull window
+- ✔️ Extra rare/exclusive weight
+- Shows when/where the next golden fishing spot opens
 
 # Ideas for achievements:
 - Fish in every habitat
@@ -117,18 +121,21 @@ Adventure specific:
 - Bait (Boons)
 - Update inventory and shop to show/sell Bait
 - Pause Menu
+- Treats (Consumables)
 # TO-DO:
 - Fix pause menu
-- Treats (Consumables)
-- Flesh out map
-- Biome system
-- Finish all fish names/descriptions/icons
-- Finish all bait items
+- Finish treats
 - Update compendium w/ buttons that show more details
+- Flesh out map
 - Achievements
-- Permanent Models
-- Customizable skin
-- FMOD Integration & music/sound effects
+- Weather system
+- Finish all fish names/descriptions/icons
+- Finish all baits
+- Finish all treats
 - Adventures
+- Permanent Models
+- FMOD Integration & music/sound effects
+- Biome system (for music)
+- Customizable skin
 - Iridescent (shiny) fish
 - Polish game

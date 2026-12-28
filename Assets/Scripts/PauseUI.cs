@@ -1,16 +1,11 @@
 using Mirror;
 using UnityEngine;
 using UnityEngine.InputSystem;
-using System.Collections;
-using System.Net;
-using System.Net.Sockets;
-using TMPro;
 
 public class PauseUI : MonoBehaviour
 {
     [SerializeField] InputActionReference openAction;
     [SerializeField] GameObject menu;
-    [SerializeField] TMP_Text text;
     bool _isOpen = false;
 
     void Awake()
@@ -20,6 +15,7 @@ public class PauseUI : MonoBehaviour
 
     void Update()
     {
+        // if the player presses escape and they are not in a menu (cursor is locked)
         if (openAction.action.triggered && PlayerManager.Local.cursorLocked)
         {
             _isOpen = !_isOpen;
@@ -27,13 +23,6 @@ public class PauseUI : MonoBehaviour
             Cursor.visible = _isOpen;
             PlayerManager.Local.cursorLocked = !_isOpen;
             menu.SetActive(_isOpen);
-            if (_isOpen)
-            {
-                if (NetworkServer.active)
-                    text.text = "localhost:7777";
-                else
-                    text.text = "";
-            }
         }
     }
 
@@ -46,9 +35,17 @@ public class PauseUI : MonoBehaviour
         PlayerManager.Local.cursorLocked = true;
     }
 
-    public void Save()
+    public void Invite()
     {
-        PlayerManager.Local.Save();
+        Debug.Log("Not implemented yet!");
+        // steam relay
+    }
+
+    public void Settings()
+    {
+        Debug.Log("Not implented yet!");
+        // open settings menu
+        // to be implemented
     }
 
     public void Quit()

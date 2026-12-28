@@ -3,6 +3,7 @@ using UnityEngine.InputSystem;
 using Mirror;
 using System.Collections.Generic;
 using System;
+using Mirror.BouncyCastle.Asn1.Misc;
 
 public class PlayerManager : NetworkBehaviour
 {
@@ -160,6 +161,7 @@ public class PlayerManager : NetworkBehaviour
     [Server]
     void Apply(SaveData data)
     {
+        Debug.Log("Loading...");
         money = data.money;
 
         for (int i = 0; i < inventorySize && i < data.inventory.Count; i++)
@@ -194,6 +196,23 @@ public class PlayerManager : NetworkBehaviour
             if (BaitRegistry.Instance.GetBaitById(s) != null && unlockedBait.Contains(s))
                 equippedBaits.Add(s);
         }
+
+        foreach (string t in data.unlockedTreats)
+        {
+            if (TreatRegistry.Instance.GetTreatById(t) != null)
+                unlockedTreats.Add(t);
+        }
+
+        foreach (var t in data.treatInventory)
+        {
+            if (TreatRegistry.Instance.GetTreatById(t.id) != null)
+                treatInventory[t.id] = Mathf.Min(t.amount, treatStackSize); 
+        }
+
+        equippedTreat = new EquippedTreat{id = data.equippedTreat.id,
+            timeStamp = data.equippedTreat.timeStamp + NetworkTime.time};
+        
+        Debug.Log($"Finished loading {data.characterName}");
     }
 
     public void Save()
@@ -211,16 +230,27 @@ public class PlayerManager : NetworkBehaviour
         foreach (var s in unlockedBait)
             newBait.Add(s);
 
-        List<BaitEntry> newBaitInv = new();
+        List<ConsumableEntry> newBaitInv = new();
         foreach (var b in baitInventory)
-            newBaitInv.Add(new BaitEntry(b.Key, b.Value));
+            newBaitInv.Add(new ConsumableEntry{id = b.Key, amount = b.Value});
         
         List<string> newEqBait = new();
         foreach (var b in equippedBaits)
             newEqBait.Add(b);
 
+        List<string> newUnlockedTreats = new();
+        foreach (var t in unlockedTreats)
+            newUnlockedTreats.Add(t);
+        
+        List<ConsumableEntry> newTreatInv = new();
+        foreach (var t in treatInventory)
+            newTreatInv.Add(new ConsumableEntry{id = t.Key, amount = t.Value});
+        
+        EquippedTreat newTreat = new EquippedTreat{id = equippedTreat.id,
+            timeStamp = equippedTreat.timeStamp - NetworkTime.time};
+
         SaveData _new = new(SessionData.SelectedCharacter.guid, SessionData.SelectedCharacter.characterName,
-            money, newInventory, newRecords, newBait, newBaitInv, newEqBait);
+            money, newInventory, newRecords, newBait, newBaitInv, newEqBait, newUnlockedTreats, newTreatInv, newTreat);
         try
         {
             SaveSystem.Save(_new);
@@ -405,7 +435,75 @@ public class PlayerManager : NetworkBehaviour
     }
 
 #endregion
+#region Treats
+
+    public readonly SyncHashSet<string> unlockedTreats = new();
+    public readonly SyncDictionary<string, int> treatInventory = new();     // how much of each treat I have
+    [SyncVar] public EquippedTreat equippedTreat; // max equipped is 1
+    public int treatStackSize = 99;
+    
+    [Server]
+    public void GrantTreat(string id, int amount)
+    {
+        if (amount < 1 || TreatRegistry.Instance.GetTreatById(id) == null) return;
+        if (!unlockedTreats.Contains(id)) unlockedTreats.Add(id);
+        treatInventory.TryGetValue(id, out int have);
+        amount = Mathf.Min(have + amount, treatStackSize);
+
+        treatInventory[id] = amount;
+    }
+
+    [Command]
+    public void CmdBuyTreat(string id, int amount)
+    {
+        if (!unlockedTreats.Contains(id)) return;
+        Treat treat = TreatRegistry.Instance.GetTreatById(id);
+        if (treat == null || amount < 1) return;
+        if (!NearShop()) return;
+
+        treatInventory.TryGetValue(id, out int have);
+        int total = Mathf.Min(have + amount, treatStackSize);
+        int cost = total * treat.price;
+        if (cost > money)
+        {
+            Debug.LogWarning($"Not enough money! ${cost} > ${money}");
+            return;
+        }
+        money -= cost;
+        treatInventory[id] = total;
+    }
+
+    [Command]
+    public void CmdUseTreat(string id)
+    {
+        // treats can overwrite active effects but will not give the treat back
+        if (!treatInventory.TryGetValue(id, out int have) || have <= 0) return;
+
+        Treat treat = TreatRegistry.Instance.GetTreatById(id);
+        if (treat == null) return;
+
+        TreatContext tc = new() { player = this, pos = transform.position};
+        foreach (TreatEffect te in treat.effects)
+        {
+            if (!te.CanUse(tc, out string reason))
+            {
+                Debug.Log($"Cannot use {treat.displayName} for reason: {reason}");
+                return;
+            }
+        }
+
+        if (have <= 1) treatInventory.Remove(id);
+        else treatInventory[id] = have - 1;
+        foreach (TreatEffect te in treat.effects)
+            te.Apply(tc);
+        
+        if (treat.duration > 0)
+            equippedTreat = new EquippedTreat {id = id, timeStamp = NetworkTime.time + treat.duration};
+    }
+
+#endregion
 #region UI
+
     [SerializeField] GameObject UI;
     [SerializeField] PlayerUI playerUI;
     [SerializeField] ShopUI shopUI;
