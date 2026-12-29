@@ -1,3 +1,4 @@
+using System.Collections.Generic;
 using TMPro;
 using UnityEngine;
 using UnityEngine.InputSystem;
@@ -70,12 +71,12 @@ public class ShopUI : MonoBehaviour
             foreach(var v in PlayerManager.Local.unlockedBait)
             {
                 GameObject g = Instantiate(consumablePrefab, baitContainer);
-                g.GetComponent<ConsumablePrefab>().Initiailize(v, ConsumablePrefab.Space.STORE, ConsumablePrefab.Type.BAIT);
+                g.GetComponent<ConsumablePrefab>().Initiailize(v, ConsumablePrefab.Space.STORE);
             }
             foreach(var v in PlayerManager.Local.unlockedTreats)
             {
                 GameObject g = Instantiate(consumablePrefab, treatContainer);
-                g.GetComponent<ConsumablePrefab>().Initiailize(v, ConsumablePrefab.Space.STORE, ConsumablePrefab.Type.TREAT);
+                g.GetComponent<ConsumablePrefab>().Initiailize(v, ConsumablePrefab.Space.STORE);
             }
         }
     }
@@ -145,45 +146,44 @@ public class ShopUI : MonoBehaviour
 #endregion
 #region Buying Consumables
 
+    Dictionary<string, int> cart = new();
     public void AddToCart(string id)
     {
-        ConsumablePrefab.Type type;
-        if (id[0] == 'T')
+        if (!cart.TryAdd(id, 1))
+            cart[id] += 1;
+
+        RebuildCart();
+    }
+
+    void RebuildCart()
+    {
+        foreach (Transform t in checkout)
+            Destroy(t.gameObject);
+        
+        foreach(var pair in cart)
         {
-            type = ConsumablePrefab.Type.TREAT;
+            GameObject g = Instantiate(consumablePrefab, checkout);
+            g.GetComponent<ConsumablePrefab>().Initiailize(pair.Key, ConsumablePrefab.Space.CHECKOUT, pair.Value);
         }
-        else if (id[0] == 'B')
-        {
-            type = ConsumablePrefab.Type.BAIT;
-        }
-        else
-        {
-            Debug.LogError($"Unknown consumable type! {id}");
-            return;
-        }
-        GameObject g = Instantiate(consumablePrefab, checkout);
-        g.GetComponent<ConsumablePrefab>().Initiailize(id, ConsumablePrefab.Space.CHECKOUT, type);
     }
 
     public void ConfirmPurchase()
     {
-        foreach (Transform t in checkout)
+        foreach (var pair in cart)
         {
-            string id = t.GetComponent<ConsumablePrefab>().item.id;
-            if (id[0] == 'T')
+            if (pair.Key[0] == 'T')
             {
-                _player.CmdBuyTreat(id, 1);
+                _player.CmdBuyTreat(pair.Key, pair.Value);
             }
-            else if (id[0] == 'B')
+            else if (pair.Key[0] == 'B')
             {
-                _player.CmdBuyBait(id, 1);
+                _player.CmdBuyBait(pair.Key, pair.Value);
             }
             else
             {
-                Debug.LogError($"Unknown bait type! {id}");
+                Debug.LogError($"Unknown bait type! {pair.Key}");
                 continue;
             }
-            Debug.Log($"Bought 1 {id}");
         }
 
         foreach (Transform t in checkout)

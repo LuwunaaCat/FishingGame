@@ -49,7 +49,7 @@ public class InventoryUI : MonoBehaviour
             ConsumablePrefab.Space space = equipped.Contains(pair.Key) ?
                 ConsumablePrefab.Space.EQUIPPED : ConsumablePrefab.Space.INVENTORY;
             GameObject g = Instantiate(consumablePrefab, baitEntryContainer);
-            g.GetComponent<ConsumablePrefab>().Initiailize(pair.Key, space, ConsumablePrefab.Type.BAIT);
+            g.GetComponent<ConsumablePrefab>().Initiailize(pair.Key, space);
         }
     }
 
@@ -64,14 +64,14 @@ public class InventoryUI : MonoBehaviour
         if (!string.IsNullOrEmpty(equipped.id.Trim()))
         {
             GameObject g = Instantiate(consumablePrefab, treatEntryContainer);
-            g.GetComponent<ConsumablePrefab>().Initiailize(equipped.id, ConsumablePrefab.Space.EQUIPPED, ConsumablePrefab.Type.TREAT);
+            g.GetComponent<ConsumablePrefab>().Initiailize(equipped.id, ConsumablePrefab.Space.EQUIPPED);
         }
 
         foreach (var pair in treatInv)
         {
             if (pair.Key == equipped.id) continue;
             GameObject g = Instantiate(consumablePrefab, treatEntryContainer);
-            g.GetComponent<ConsumablePrefab>().Initiailize(equipped.id, ConsumablePrefab.Space.EQUIPPED, ConsumablePrefab.Type.TREAT);
+            g.GetComponent<ConsumablePrefab>().Initiailize(pair.Key, ConsumablePrefab.Space.EQUIPPED);
         }
     }
 }

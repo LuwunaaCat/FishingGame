@@ -7,7 +7,7 @@ public class ConsumablePrefab : MonoBehaviour, IPointerEnterHandler, IPointerExi
 {
     public enum Space { NONE, STORE, INVENTORY, EQUIPPED, CHECKOUT }
     public enum Type { NONE, BAIT, TREAT }
-    [SerializeField] TMP_Text text;
+    [SerializeField] TMP_Text displayName, quantity;
     [SerializeField] Image itemImage;
     Image background;
     [HideInInspector] public Consumable item;
@@ -17,10 +17,17 @@ public class ConsumablePrefab : MonoBehaviour, IPointerEnterHandler, IPointerExi
     Type type;
     bool _hovering;
 
-    public void Initiailize(string id, Space space, Type type)
+    public void Initiailize(string id, Space space, int quantity = 1)
     {
         this.space = space;
-        this.type = type;
+
+        if (id[0] == 'T')
+            type = Type.TREAT;
+        else if (id[0] == 'B')
+            type = Type.BAIT;
+        else
+            { Debug.LogError($"Unknown consumable type! {id}"); return; }
+
         _player = PlayerManager.Local;
         _tooltip = GetComponentInParent<TooltipUI>(true);
         background = GetComponent<Image>();
@@ -34,7 +41,7 @@ public class ConsumablePrefab : MonoBehaviour, IPointerEnterHandler, IPointerExi
         }
 
         itemImage.sprite = item.icon;
-        text.text = item.displayName;
+        displayName.text = item.displayName;
         background.color = space == Space.EQUIPPED ? item.equippedAccent : item.primaryAccent;
 
         switch (space)
@@ -48,7 +55,7 @@ public class ConsumablePrefab : MonoBehaviour, IPointerEnterHandler, IPointerExi
                         Destroy(gameObject);
                         return;
                     }
-                    text.text = $"{item.displayName} ({amount})";
+                    displayName.text = $"{item.displayName} ({amount})";
                 }
                 else if (type == Type.TREAT)
                 {
@@ -57,7 +64,7 @@ public class ConsumablePrefab : MonoBehaviour, IPointerEnterHandler, IPointerExi
                         Destroy(gameObject);
                         return;
                     }
-                    text.text = $"{item.displayName} ({amount})";
+                    displayName.text = $"{item.displayName} ({amount})";
                 }
                 break;
             case Space.STORE:
@@ -77,7 +84,12 @@ public class ConsumablePrefab : MonoBehaviour, IPointerEnterHandler, IPointerExi
                         return;
                     }
                 }
-                text.text = $"{item.displayName}";
+                displayName.text = $"{item.displayName}";
+                break;
+            // not checking if its unlocked here since it would have already been checked for the store init
+            case Space.CHECKOUT:
+                displayName.text = $"{item.displayName}";
+                this.quantity.text = $"x{quantity}"; 
                 break;
         }
     }
