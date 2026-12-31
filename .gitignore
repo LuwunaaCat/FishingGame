@@ -6,7 +6,6 @@
 /[Ll]ogs/
 /[Uu]ser[Ss]ettings/
 /[Aa]ssets/_[Rr]ecovery/
-fmod_editor.log
 .vscode/
 .idea/
 *.csproj
@@ -15,15 +14,20 @@ fmod_editor.log
 *.user
 *.bank
 
-# Never ignore DLLs in the FMOD subfolder.
-!/[Aa]ssets/Plugins/FMOD/**/lib/*
+# FMOD Studio project ignores
+/FishingGameFMOD/.cache
+/FishingGameFMOD/.unsaved
+/FishingGameFMOD/.user
+/FishingGameFMOD/.restore
 
-# Don't ignore images and gizmos used by FMOD in the Unity Editor.
+#FMOD Plug-In ignores
+!/[Aa]ssets/Plugins/FMOD/**/lib/*
 !/[Aa]ssets/Gizmos/FMOD/*
 !/[Aa]ssets/Editor Default Resources/FMOD/*
-
-# Ignore the Cache folder since it is updated locally.
 /[Aa]ssets/Plugins/FMOD/Cache/*
+/[Aa]ssets/StreamingAssets/**/*.bank
+/[Aa]ssets/StreamingAssets/**/*.bank.meta
+fmod_editor.log
 
 # git commands cuz i will forget
 # --

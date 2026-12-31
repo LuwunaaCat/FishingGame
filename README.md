@@ -122,6 +122,7 @@ Adventure specific:
 - Update inventory and shop to show/sell Bait
 - Pause Menu
 - Treats (Consumables)
+- FMOD Integration
 # TO-DO:
 - Fix pause menu
 - Finish treats
@@ -134,8 +135,8 @@ Adventure specific:
 - Finish all treats
 - Adventures
 - Permanent Models
-- FMOD Integration & music/sound effects
 - Biome system (for music)
+- More music and sound effects
 - Customizable skin
 - Iridescent (shiny) fish
 - Polish game

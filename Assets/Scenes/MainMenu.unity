@@ -3572,6 +3572,71 @@ CanvasRenderer:
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 1615687181}
   m_CullTransparentMesh: 1
+--- !u!1 &1751916448
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 1751916450}
+  - component: {fileID: 1751916449}
+  m_Layer: 0
+  m_Name: MusicManager
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!114 &1751916449
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1751916448}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 5961c89eb08a9b64da274c0937a19eb7, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::MusicManager
+  menu:
+    Guid:
+      Data1: 1478068111
+      Data2: 1175289812
+      Data3: -2075292993
+      Data4: 1818998151
+    Path: event:/Music/Menu/Menu
+  exploring:
+  - Guid:
+      Data1: -326253240
+      Data2: 1296095434
+      Data3: 1135318676
+      Data4: -247521711
+    Path: event:/Music/Exploring/Exploring1
+  adventure:
+  - Guid:
+      Data1: 1026175934
+      Data2: 1268561993
+      Data3: -2076993369
+      Data4: -147610647
+    Path: event:/Music/Adventure/Adventure1
+--- !u!4 &1751916450
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1751916448}
+  serializedVersion: 2
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: 32.91803, y: -0, z: 44.28303}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 0}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!1 &1875167754
 GameObject:
   m_ObjectHideFlags: 0
@@ -3996,3 +4061,4 @@ SceneRoots:
   - {fileID: 760414353}
   - {fileID: 26611965}
   - {fileID: 1429418296}
+  - {fileID: 1751916450}

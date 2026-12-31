@@ -1,0 +1,31 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<objects serializationModel="Studio.02.03.00">
+	<object class="ParameterPreset" id="{b45f0254-2617-4afa-a2e4-4d07214dd68e}">
+		<property name="name">
+			<value>Weather</value>
+		</property>
+		<relationship name="folder">
+			<destination>{37a1bb6f-1da0-41c2-be35-b37a01c6097c}</destination>
+		</relationship>
+		<relationship name="parameter">
+			<destination>{55b7e597-a7a1-4f27-8bf7-bb463462b739}</destination>
+		</relationship>
+	</object>
+	<object class="GameParameter" id="{55b7e597-a7a1-4f27-8bf7-bb463462b739}">
+		<property name="parameterType">
+			<value>1</value>
+		</property>
+		<property name="maximum">
+			<value>11</value>
+		</property>
+		<property name="isGlobal">
+			<value>true</value>
+		</property>
+		<property name="initialValue">
+			<value>0</value>
+		</property>
+		<property name="isExposedRecursively">
+			<value>false</value>
+		</property>
+	</object>
+</objects>
