@@ -229,7 +229,10 @@ public class NewNetworkManager : NetworkManager
     /// This is invoked when a host is started.
     /// <para>StartHost has multiple signatures, but they all cause this hook to be called.</para>
     /// </summary>
-    public override void OnStartHost() { }
+    public override void OnStartHost()
+    {
+        MusicManager.Instance.SetState(MusicManager.State.EXPLORING);
+    }
 
     /// <summary>
     /// This is invoked when a server is started - including when a host is started.
@@ -240,7 +243,10 @@ public class NewNetworkManager : NetworkManager
     /// <summary>
     /// This is invoked when the client is started.
     /// </summary>
-    public override void OnStartClient() { }
+    public override void OnStartClient()
+    {
+        MusicManager.Instance.SetState(MusicManager.State.EXPLORING);
+    }
 
     /// <summary>
     /// This is called when a host is stopped.

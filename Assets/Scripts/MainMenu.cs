@@ -179,6 +179,5 @@ public class MainMenu : MonoBehaviour
             NetworkManager.singleton.StartClient();
             statusText.text = "Connecting...";
         }
-        MusicManager.Instance.SetState(MusicManager.State.EXPLORING);
     }
 }

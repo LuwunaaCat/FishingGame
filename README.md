@@ -124,19 +124,19 @@ Adventure specific:
 - Treats (Consumables)
 - FMOD Integration
 # TO-DO:
-- Fix pause menu
-- Finish treats
-- Update compendium w/ buttons that show more details
 - Flesh out map
+- Finish treats
 - Achievements
 - Weather system
-- Finish all fish names/descriptions/icons
-- Finish all baits
-- Finish all treats
 - Adventures
 - Permanent Models
 - Biome system (for music)
-- More music and sound effects
 - Customizable skin
 - Iridescent (shiny) fish
-- Polish game
+# FIXES/FINALS:
+- Fix pause menu
+- Update compendium w/ buttons that show more details
+- Finish all fish names/descriptions/icons
+- Finish all baits
+- Finish all treats
+- More music and sound effects

@@ -12,18 +12,18 @@ public class WaterBody : MonoBehaviour
     public bool swimmable;
 
     Collider _collider;
+    Bounds _bounds;
     readonly List<FishingSpot> _spots = new();
-    float _nextRefresh;
+    int numSpots;
 
     void Start()
     {
         _collider = GetComponent<Collider>();
-    }
-
-    void Update()
-    {
-        if (NetworkServer.active && Time.time >= _nextRefresh)
-            RefreshFishingSpots();
+        _bounds = _collider.bounds;
+        float area = _bounds.extents.x * _bounds.extents.z;
+        numSpots = (int)Random.Range(area/100, area/20);
+        BuildCandidates();
+        RefreshFishingSpots();
     }
 
     public void SpawnRipple(Vector3 position, PlayerManager source) // server only
@@ -39,7 +39,28 @@ public class WaterBody : MonoBehaviour
         if (player != null) SpawnRipple(other.transform.position, player);
     }
 
-    void RefreshFishingSpots()
+    List<Vector3> _candidates = new();
+    public void BuildCandidates()
+    {
+        TerrainData td = Terrain.activeTerrain.terrainData;
+        Vector3 size = td.size;
+        for(int x = 0; x < size.x; x++)
+        {
+            for (int z = 0; z < size.z; z++)
+            {
+                float height = td.GetHeight(x, z);
+                if (height >= _bounds.max.y) continue;
+
+                float diff = height - _bounds.max.y;
+                if (diff < -0.5f && diff > -5f)
+                {
+                    _candidates.Add(new Vector3(x, _bounds.max.y, z));
+                }
+            }
+        }
+    }
+
+    public void RefreshFishingSpots()
     {
         Debug.Log("Refreshing spots...");
         // backwards, so removing is safe
@@ -58,35 +79,28 @@ public class WaterBody : MonoBehaviour
             }
         }
 
-        Bounds b = _collider.bounds;
-        int target = Random.Range(1, (int)(b.extents.x * b.extents.z / 10f));
-
-        for (int tries = 0; _spots.Count < target && tries < target * 10; tries++)
+        for(int i = 0; i < numSpots; i++)
         {
-            Vector3 pos = new Vector3(Random.Range(b.min.x, b.max.x), b.max.y + 0.05f, Random.Range(b.min.z, b.max.z));
+            int count = _candidates.Count;
+            Vector3 pos = _candidates[Random.Range(0, count)];
             if (IsValidSpot(pos))
             {
                 var spot = Instantiate(fishingSpotPrefab, pos, Quaternion.identity).GetComponent<FishingSpot>();
                 NetworkServer.Spawn(spot.gameObject);
-                _spots.Add(spot);  
+                _spots.Add(spot);
             }
         }
-
-        _nextRefresh = Time.time + 60f;
     }
 
     bool IsValidSpot(Vector3 pos)
     {
-        // the first thing hit from high above must be THIS lake: not a hill, not another lake
-        if (!Physics.Raycast(pos + Vector3.up * 50f, Vector3.down, 100f, waterLayer | terrain))
-            return false;
-
+        // if (!Physics.Raycast(pos + Vector3.up * 50f, Vector3.down, 100f, waterLayer | terrain))
+        //     return false;
         foreach (var s in _spots)
+        {
             if ((s.transform.position - pos).sqrMagnitude < minSpacing * minSpacing)
-            {
-                Debug.Log($"Overlapping spot at {pos}");
-                return false;
-            }
+                return false;            
+        }
         return true;
     }
 }

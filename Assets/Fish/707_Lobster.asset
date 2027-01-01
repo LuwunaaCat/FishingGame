@@ -14,9 +14,10 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::Fish
   fishName: Lobster
   catchText: Up noath they call it a Lobstah
+  description: 
   rarity: 2
   habitats: 07000000i
-  sizeRange: {x: 0, y: 0}
+  sizeRange: {x: 12, y: 24}
   icon: {fileID: 0}
   modelPrefab: {fileID: 0}
   id: 707

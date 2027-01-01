@@ -196,7 +196,7 @@ public class FishingRodScript : NetworkBehaviour
         _bobber = null;
         if (_shadow != null) NetworkServer.Destroy(_shadow);
         _shadow = null;
-
+        _water = null;
         _usedBaitIDs.Clear();
     }
 
